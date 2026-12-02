@@ -1,18 +1,29 @@
-import Contact from '../components/contact';
+import type { CSSProperties } from 'react'
+
+import Contact from '../components/contact'
+import { PageHeader } from '../components/page-header'
 
 export default function Page() {
-    return (
-        <div className="space-y-6 md:space-y-8">
-            <section className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                <div>
-                    <p className="retro-label mb-2">Contact</p>
-                    <h1 className="text-3xl font-semibold tracking-[-0.05em] text-[var(--ink-strong)] md:text-5xl">
-                        Have a project in mind? Or just want to say hello? Reach out!
-                    </h1>
-                </div>
-            </section>
+  return (
+    <div className="space-y-14 md:space-y-20">
+      <PageHeader
+        label="contact"
+        title={
+          <>
+            Got a project? Or just want to say{' '}
+            <span className="marker" style={{ '--marker': 'var(--pop-tomato)' } as CSSProperties}>
+              hello
+            </span>
+            ?
+          </>
+        }
+        pop="var(--pop-tomato)"
+        sticker="replies fast"
+      >
+        Product engineering, platform work, homelab nerdery, or photography. Send a note and I&apos;ll reply directly.
+      </PageHeader>
 
-            <Contact />
-        </div>
-    );
+      <Contact />
+    </div>
+  )
 }

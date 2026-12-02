@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { CustomMDX } from 'app/components/mdx'
 import { formatDate, getBlogPosts } from 'app/blog/utils'
@@ -82,15 +83,14 @@ export default function Blog({ params }) {
           }),
         }}
       />
-      <h1 className="title font-semibold text-2xl tracking-tighter">
+      <Link href="/blog" className="btn-pop is-plain is-small mb-10">
+        ← All posts
+      </Link>
+      <h1 className="display-xl max-w-3xl text-5xl text-[var(--ink-strong)] md:text-6xl">
         {post.metadata.title}
       </h1>
-      <div className="flex justify-between items-center mt-2 mb-8 text-sm">
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          {formatDate(post.metadata.publishedAt)}
-        </p>
-      </div>
-      <article className="prose">
+      <p className="label mb-10 mt-5">{formatDate(post.metadata.publishedAt)}</p>
+      <article className="prose max-w-[68ch] text-[17px] leading-8">
         <CustomMDX source={post.content} />
       </article>
     </section>

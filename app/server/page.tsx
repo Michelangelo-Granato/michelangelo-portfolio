@@ -461,7 +461,7 @@ export default async function Page() {
 
   return (
     <div className="space-y-4">
-      <header className="surface-panel rounded-2xl p-5 md:p-7">
+      <header className="surface-panel rounded-[26px] p-6 md:p-8">
         <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
@@ -470,8 +470,11 @@ export default async function Page() {
                 className="h-2 w-2 rounded-full"
                 style={{ background: 'var(--status-up)', boxShadow: '0 0 0 3px color-mix(in srgb, var(--status-up) 18%, transparent)' }}
               />
-              <span className="font-[family-name:var(--font-geist-mono)] text-sm text-[var(--ink)]">mic-server</span>
+              <span className="font-[family-name:var(--font-geist-mono)] text-sm text-[var(--ink)]">mic-server · online</span>
             </div>
+            <h1 className="display-xl mt-4 text-5xl text-[var(--ink-strong)] md:text-6xl">
+              The box in my <span className="marker" style={{ '--marker': 'var(--pop-sun)' } as React.CSSProperties}>apartment</span>
+            </h1>
             <p className="mt-4 max-w-md text-sm leading-6 text-[var(--ink-soft)]">
               An Ubuntu box in my apartment running the media library, the request pipeline, and its own monitoring
               stack. It serves its own metrics, and this page reads them about once a minute.
@@ -481,7 +484,7 @@ export default async function Page() {
                 href="https://watch.codebymic.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg border border-[var(--line)] px-3.5 py-2 text-sm font-medium text-[var(--ink-strong)] transition-colors hover:bg-[var(--surface-2)]"
+                className="btn-pop is-small" style={{ '--pop': 'var(--pop-sky)' } as React.CSSProperties}
               >
                 Open Jellyfin
               </a>
@@ -489,13 +492,13 @@ export default async function Page() {
                 href="https://requests.codebymic.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg border border-[var(--line)] px-3.5 py-2 text-sm font-medium text-[var(--ink-strong)] transition-colors hover:bg-[var(--surface-2)]"
+                className="btn-pop is-small" style={{ '--pop': 'var(--pop-sun)' } as React.CSSProperties}
               >
                 Request something
               </a>
               <Link
                 href="/projects"
-                className="rounded-lg border border-[var(--line)] px-3.5 py-2 text-sm font-medium text-[var(--ink-strong)] transition-colors hover:bg-[var(--surface-2)]"
+                className="btn-pop is-plain is-small"
               >
                 Projects
               </Link>
