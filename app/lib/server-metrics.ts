@@ -67,6 +67,9 @@ export interface MetricsView {
   system: typeof fallbackSystemMetrics
   media: typeof fallbackMediaMetrics
   recentlyAdded: string[]
+  /** Null until the collector reports it. No fallback: a stale lifetime total
+   *  would read as a live one, so the row is hidden instead. */
+  watchTimeHoursAllTime: number | null
   hostIo: typeof fallbackHostIo
   quality: QualityBucket[]
   blocked: BlockedImport[]
@@ -130,6 +133,10 @@ function buildDrives(snapshot: DashboardSnapshot | null): Drive[] {
  * dashboard is worse - but the caller can mark it as last-known rather than
  * letting a stale figure pass for a live measurement.
  */
+function finiteOrNull(value: number | null | undefined): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null
+}
+
 function mergeSection<T extends Record<string, number>>(
   source: Partial<Record<keyof T, number | null>> | undefined,
   fallback: T,
@@ -194,6 +201,7 @@ export function buildMetricsView(snapshot: DashboardSnapshot | null): MetricsVie
     system: system.values,
     media: media.values,
     recentlyAdded: dedupe(snapshot?.media?.recentlyAdded ?? [...fallbackRecentlyAdded]),
+    watchTimeHoursAllTime: finiteOrNull(snapshot?.media?.watchTimeHoursAllTime),
     hostIo: hostIo.values,
     quality: snapshot?.quality?.length ? snapshot.quality : [...fallbackQuality],
     // No fallback: an empty list is a real answer, and inventing blocked
@@ -245,6 +253,12 @@ export function formatUptime(hours: number) {
     return `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(hours)}h`
   }
   return `${Math.floor(hours / 24)}d`
+}
+
+/** Lifetime totals stay in hours, since "1,284 h" is the figure people quote. */
+export function formatHours(hours: number) {
+  const digits = hours < 10 ? 1 : 0
+  return `${new Intl.NumberFormat('en-US', { maximumFractionDigits: digits }).format(hours)} h`
 }
 
 export function formatClock(timestamp: string | null) {
