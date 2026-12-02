@@ -32,34 +32,34 @@ export default function LightboxGallery({ images }: { images: ImageItem[] }) {
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="columns-1 gap-6 sm:columns-2 lg:columns-3 [&>*]:mb-6">
         {images.map((img, i) => (
           <button
             key={img.id}
+            type="button"
             onClick={() => openAt(i)}
-            className="group cursor-pointer text-left"
+            className="pop-card group block w-full break-inside-avoid bg-[var(--surface-2)] p-2.5 text-left"
+            style={{ '--tilt': i % 2 ? '1.2deg' : '-1.2deg' } as React.CSSProperties}
             aria-label={`Open ${img.title}`}
           >
-            <div className="relative aspect-video w-full rounded-lg mb-3 overflow-hidden transition-transform group-hover:scale-[1.02]">
-              <Image src={img.src} alt={img.title} fill sizes="(max-width: 1024px) 100vw, 33vw" className="object-cover" />
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[12px] border-2 border-[var(--outline)]">
+              <Image src={img.src} alt={img.title} fill sizes="(max-width: 1024px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
             </div>
-            <h3 className="text-lg font-semibold group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{img.title}</h3>
-            {img.date && <p className="text-sm text-gray-500">{img.date}</p>}
           </button>
         ))}
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80" onClick={close}>
+        <div role="dialog" aria-modal="true" aria-label={images[index].title} className="fixed inset-0 z-[55] flex items-center justify-center bg-[#1b1325]/90 backdrop-blur-sm" onClick={close}>
           <button
-            className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+            className="btn-pop absolute left-4 top-1/2 z-10 -mt-6 !px-4 text-xl" style={{ '--pop': 'var(--pop-sun)' } as React.CSSProperties}
             onClick={(e) => {
               e.stopPropagation()
               prev()
             }}
             aria-label="Previous"
           >
-            ‹
+            ←
           </button>
 
           <div className="flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
@@ -68,24 +68,24 @@ export default function LightboxGallery({ images }: { images: ImageItem[] }) {
               alt={images[index].title}
               width={1600}
               height={900}
-              className="object-contain max-h-[90vh] max-w-[90vw]"
+              className="max-h-[85vh] max-w-[88vw] rounded-[14px] border-2 border-[#fff4e4] object-contain shadow-[8px_8px_0_#fff4e4]"
               sizes="90vw"
             />
           </div>
 
           <button
-            className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+            className="btn-pop absolute right-4 top-1/2 z-10 -mt-6 !px-4 text-xl" style={{ '--pop': 'var(--pop-sun)' } as React.CSSProperties}
             onClick={(e) => {
               e.stopPropagation()
               next()
             }}
             aria-label="Next"
           >
-            ›
+            →
           </button>
 
           <button
-            className="absolute top-4 right-4 rounded bg-white/10 px-3 py-1 text-white hover:bg-white/20"
+            className="btn-pop is-small absolute right-4 top-4 z-10" style={{ '--pop': 'var(--pop-tomato)' } as React.CSSProperties}
             onClick={(e) => {
               e.stopPropagation()
               close()

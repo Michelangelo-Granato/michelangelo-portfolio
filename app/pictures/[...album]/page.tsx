@@ -3,6 +3,8 @@ import path from 'path'
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { PageHeader } from '../../components/page-header'
+
 type Props = { params: Promise<{ album: string[] }> }
 
 function tidyTitle(filename: string) {
@@ -21,9 +23,13 @@ export default async function Page({ params }: Props) {
     entries = fs.readdirSync(dir, { withFileTypes: true })
   } catch (e) {
     return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-semibold">Album not found</h1>
-        <p className="text-sm text-gray-500">Could not read album: {segments.join('/')}</p>
+      <div className="space-y-8">
+        <PageHeader label="pictures" title="Album not found" pop="var(--pop-tomato)">
+          Could not read album: {segments.join('/')}
+        </PageHeader>
+        <Link href="/pictures" className="btn-pop is-plain">
+          ← Back to all albums
+        </Link>
       </div>
     )
   }
@@ -54,20 +60,24 @@ export default async function Page({ params }: Props) {
     })
 
     return (
-      <div className="space-y-8">
-        <section className="space-y-4">
-          <h1 className="text-4xl font-bold tracking-tight">{title}</h1>
-          <p className="text-xl text-gray-600 dark:text-gray-400">Albums inside {title}.</p>
-        </section>
+      <div className="space-y-12">
+        <Link href="/pictures" className="btn-pop is-plain is-small">
+          ← All albums
+        </Link>
+        <PageHeader label="pictures" title={<span className="capitalize">{title}</span>} pop="var(--pop-mint)">
+          Albums inside {title}.
+        </PageHeader>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-3">
           {albums.map((album) => (
-            <Link key={album.href} href={album.href} className="group block">
-              <div className="relative aspect-video w-full rounded-lg mb-3 overflow-hidden transition-transform group-hover:scale-[1.02]">
-                <Image src={album.cover} alt={album.title} fill sizes="(max-width: 1024px) 100vw, 33vw" className="object-cover" />
+            <Link key={album.href} href={album.href} className="pop-card group block bg-[var(--surface-2)] p-3 pb-6">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[14px] border-2 border-[var(--outline)]">
+                <Image src={album.cover} alt={`Cover photo of ${album.title}`} fill sizes="(max-width: 1024px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
               </div>
-              <h3 className="text-lg font-semibold group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{album.title}</h3>
-              <p className="text-sm text-gray-500">{album.description}</p>
+              <div className="px-2 pt-5">
+                <h3 className="display-xl text-3xl text-[var(--ink-strong)]">{album.title}</h3>
+                <p className="mt-1 text-sm text-[var(--ink-soft)]">{album.description}</p>
+              </div>
             </Link>
           ))}
         </div>
@@ -86,11 +96,13 @@ export default async function Page({ params }: Props) {
   const LightboxGallery = (await import('../../components/lightbox-gallery')).default
 
   return (
-    <div className="space-y-8">
-      <section className="space-y-4">
-        <h1 className="text-4xl font-bold tracking-tight">{title}</h1>
-        <p className="text-xl text-gray-600 dark:text-gray-400">A collection of photos from {title}.</p>
-      </section>
+    <div className="space-y-12">
+      <Link href="/pictures" className="btn-pop is-plain is-small">
+        ← All albums
+      </Link>
+      <PageHeader label={`${pictures.length} photos`} title={<span className="capitalize">{title}</span>} pop="var(--pop-mint)">
+        A collection of photos from {title}. Click any one to see it big.
+      </PageHeader>
 
       <LightboxGallery images={pictures} />
     </div>

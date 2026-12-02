@@ -5,103 +5,121 @@ import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
 
-const navItems = {
-  '/': {
-    name: 'home',
-  },
-  '/about': {
-    name: 'about',
-  },
-  '/projects': {
-    name: 'projects',
-  },
-  '/server': {
-    name: 'server',
-  },
-  '/pictures': {
-    name: 'pictures',
-  },
-  '/contact': {
-    name: 'contact',
-  },
+import { pop } from './pop'
+
+const navItems = [
+  { path: '/', name: 'home' },
+  { path: '/about', name: 'about' },
+  { path: '/projects', name: 'projects' },
+  { path: '/server', name: 'server' },
+  { path: '/pictures', name: 'pictures' },
+  { path: '/contact', name: 'contact' },
+]
+
+function SunIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2.2" />
+      <path
+        d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function MoonIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
 }
 
 export function Navbar() {
   const pathname = usePathname()
   const { theme, resolvedTheme, setTheme } = useTheme()
   const current = resolvedTheme || theme
-  const toggleTheme = () => setTheme(current === 'dark' ? 'light' : 'dark')
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
+  const isDark = mounted && current === 'dark'
 
   return (
-    <nav
-      className="fixed left-0 top-0 z-50 w-full"
-      id="nav"
-    >
-      <div className="px-4 md:px-6">
-        <div className="mx-auto w-full max-w-6xl pt-4">
-          <div className="surface-panel flex items-center justify-between rounded-[28px] px-4 py-3 md:px-6 md:py-4">
-            <Link href="/" className="flex items-center gap-3 rounded-full pr-4 transition-transform duration-200 hover:-translate-y-0.5">
-              <span className="flex h-11 w-11 items-center justify-center rounded-[14px] border border-[rgba(24,24,24,0.16)] bg-[linear-gradient(135deg,#efefea,#c8c8c1)] text-sm font-semibold text-[var(--ink-strong)] shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]">
-                MG
-              </span>
-              <span className="hidden sm:flex sm:flex-col sm:leading-tight">
-                <span className="text-sm font-semibold text-[var(--ink-strong)]">Michelangelo Granato</span>
-                <span className="text-[11px] uppercase tracking-[0.18em] text-[var(--ink-soft)]">Developer portfolio</span>
-              </span>
-            </Link>
-            <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
-              {Object.entries(navItems).map(([path, { name }]) => {
-                const active = path === '/' ? pathname === path : pathname === path || pathname.startsWith(path + '/')
-                return (
-                  <Link
-                    key={path}
-                    href={path}
-                    aria-current={active ? 'page' : undefined}
-                    className="rounded-full px-3 py-2 text-sm font-medium capitalize transition-all duration-200 md:px-4"
-                    style={{
-                      background: active ? 'rgba(45, 94, 157, 0.12)' : 'transparent',
-                      color: active ? 'var(--ink-strong)' : 'var(--ink-soft)',
-                      boxShadow: active ? 'inset 0 0 0 1px rgba(45, 94, 157, 0.18)' : 'none',
-                    }}
-                  >
-                    {name}
-                  </Link>
-                )
-              })}
-                <button
-                  onClick={toggleTheme}
-                  aria-label="Toggle dark mode"
-                  className="ml-1 rounded-full p-2 text-sm transition-colors hover:bg-[var(--surface-2)]"
+    <nav className="fixed left-0 top-0 z-50 w-full" id="nav">
+      <div className="px-3 md:px-6">
+        <div className="mx-auto w-full max-w-6xl pt-3 md:pt-4">
+          <div className="surface-panel flex flex-col gap-2 rounded-[26px] p-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center justify-between gap-2">
+              <Link href="/" className="group flex items-center gap-3 rounded-2xl pr-3" aria-label="Michelangelo Granato, home">
+                <span
+                  className="display-xl flex h-11 w-11 items-center justify-center rounded-[14px] border-2 border-[var(--outline)] text-lg text-[var(--on-pop)] shadow-[2px_2px_0_var(--shadow-color)] transition-transform duration-300 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-12 group-hover:scale-110"
+                  style={{ background: 'var(--pop-tomato)' }}
                 >
-                  {!mounted ? (
-                    /* Render a stable placeholder server-side to avoid hydration mismatch */
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-                      <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  ) : current === 'dark' ? (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-                      <path d="M12 4.5V2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M12 22v-2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M4.5 12H2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M22 12h-2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M5.6 5.6L4.2 4.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M19.8 19.8l-1.4-1.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M19.8 4.2l-1.4 1.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M5.6 18.4L4.2 19.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      <circle cx="12" cy="12" r="3.2" stroke="currentColor" strokeWidth="1.5"/>
-                    </svg>
-                  ) : (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-                      <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  )}
-                </button>
+                  mg
+                </span>
+                <span className="hidden flex-col leading-tight lg:flex">
+                  <span className="font-display text-[15px] font-bold text-[var(--ink-strong)]">Michelangelo Granato</span>
+                  <span className="label text-[10px]">builds &amp; breaks things</span>
+                </span>
+              </Link>
+              <ThemeButton className="sm:hidden" isDark={isDark} mounted={mounted} onToggle={() => setTheme(isDark ? 'light' : 'dark')} />
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <ul className="-mx-1 flex flex-1 items-center gap-1 overflow-x-auto px-1 py-1 [mask-image:linear-gradient(90deg,#000_82%,transparent)] [scrollbar-width:none] sm:[mask-image:none]">
+                {navItems.map(({ path, name }, index) => {
+                  const active = path === '/' ? pathname === path : pathname === path || pathname.startsWith(path + '/')
+                  return (
+                    <li key={path}>
+                      <Link
+                        href={path}
+                        aria-current={active ? 'page' : undefined}
+                        className={[
+                          'block whitespace-nowrap rounded-full border-2 px-3.5 py-1.5 text-sm font-semibold transition-all duration-200',
+                          active
+                            ? 'border-[var(--outline)] text-[var(--on-pop)] shadow-[2px_2px_0_var(--shadow-color)]'
+                            : 'border-transparent text-[var(--ink-soft)] hover:-translate-y-0.5 hover:border-[var(--outline)] hover:text-[var(--ink-strong)]',
+                        ].join(' ')}
+                        style={active ? { background: pop(index) } : undefined}
+                      >
+                        {name}
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+              <ThemeButton className="hidden sm:inline-flex" isDark={isDark} mounted={mounted} onToggle={() => setTheme(isDark ? 'light' : 'dark')} />
             </div>
           </div>
         </div>
       </div>
     </nav>
+  )
+}
+
+function ThemeButton({
+  isDark,
+  mounted,
+  onToggle,
+  className = '',
+}: Readonly<{ isDark: boolean; mounted: boolean; onToggle: () => void; className?: string }>) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      className={`btn-pop is-plain !p-2.5 ${className}`}
+    >
+      <span className="inline-flex transition-transform duration-500 hover:rotate-90">
+        {!mounted || !isDark ? <MoonIcon /> : <SunIcon />}
+      </span>
+    </button>
   )
 }

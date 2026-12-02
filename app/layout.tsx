@@ -8,6 +8,13 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import Footer from './components/footer'
 import { baseUrl } from './sitemap'
 import { ThemeProvider } from 'next-themes'
+import { Bricolage_Grotesque } from 'next/font/google'
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin'],
+  variable: '--font-bricolage',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -66,19 +73,21 @@ const Layout: React.FC<LayoutProps> = ({
       className={cx(
         'bg-transparent text-[var(--ink)]',
         GeistSans.variable,
-        GeistMono.variable
+        GeistMono.variable,
+        bricolage.variable
       )}
     >
       <body className="antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <a
             href="#content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-[var(--surface-2)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
+            className="btn-pop sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70]"
+            style={{ '--pop': 'var(--pop-sun)' } as React.CSSProperties}
           >
             Skip to content
           </a>
           <Navbar />
-          <main id="content" className="min-w-0 px-4 pb-10 pt-24 md:px-6 md:pt-28">
+          <main id="content" className="min-w-0 px-4 pb-10 pt-36 sm:pt-28 md:px-6 md:pt-32">
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
               {children}
               <Footer />
