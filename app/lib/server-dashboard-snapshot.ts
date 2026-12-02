@@ -167,6 +167,9 @@ export interface DashboardSnapshot {
     recentlyAdded: string[]
     activeStreams: NullableNumber
     watchTimeHours7d: NullableNumber
+    /** Total hours played since playback logging began. Optional: older
+     *  collectors do not send it, and the page hides the row until they do. */
+    watchTimeHoursAllTime?: NullableNumber
     directPlays: NullableNumber
     transcodes: NullableNumber
   }
@@ -406,6 +409,7 @@ export function isDashboardSnapshot(value: unknown): value is DashboardSnapshot 
     isStringArray(snapshot.media?.recentlyAdded) &&
     isNullableNumber(snapshot.media?.activeStreams) &&
     isNullableNumber(snapshot.media?.watchTimeHours7d) &&
+    (snapshot.media?.watchTimeHoursAllTime === undefined || isNullableNumber(snapshot.media.watchTimeHoursAllTime)) &&
     isNullableNumber(snapshot.media?.directPlays) &&
     isNullableNumber(snapshot.media?.transcodes) &&
     isNullableNumber(snapshot.requests?.total) &&

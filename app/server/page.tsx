@@ -12,6 +12,7 @@ import {
   formatBytes,
   formatCount,
   formatGiB,
+  formatHours,
   formatRate,
   formatTB,
   formatUptime,
@@ -397,6 +398,7 @@ export default async function Page() {
     drives,
     media,
     recentlyAdded,
+    watchTimeHoursAllTime,
     hostIo,
     quality,
     blocked,
@@ -715,6 +717,9 @@ export default async function Page() {
           <div className="mt-5">
             <MetricRow label="Direct play" value={formatCount(media.directPlays)} />
             <MetricRow label="Transcoding" value={formatCount(media.transcodes)} />
+            {watchTimeHoursAllTime !== null && (
+              <MetricRow label="Streamed, all time" value={formatHours(watchTimeHoursAllTime)} />
+            )}
             <MetricRow
               label="Playable in Jellyfin"
               value={`${formatCount(media.movies)} films · ${formatCount(media.series)} shows`}
