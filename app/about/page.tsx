@@ -4,6 +4,13 @@ import { PageHeader } from '../components/page-header'
 import { popStyle } from '../components/pop'
 import Projects from '../components/projects'
 import Skills from '../components/skills'
+import { pageMetadata } from 'app/lib/page-metadata'
+
+export const metadata = pageMetadata({
+  title: 'About',
+  description: 'Full-stack developer specializing in React, .NET, and distributed systems.',
+  path: '/about',
+})
 
 const experience = [
   {

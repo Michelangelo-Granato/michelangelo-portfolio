@@ -2,8 +2,10 @@ import fs from 'fs'
 import path from 'path'
 import Image from 'next/image'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 
 import { PageHeader } from '../../components/page-header'
+import { pageMetadata } from 'app/lib/page-metadata'
 
 type Props = { params: Promise<{ album: string[] }> }
 
@@ -11,33 +13,46 @@ function tidyTitle(filename: string) {
   return filename.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 }
 
+function albumTitle(segments: string[]) {
+  return segments.map((s) => s.replace(/[-_]/g, ' ')).join(' / ')
+}
+
+function albumDir(segments: string[]) {
+  return path.join(process.cwd(), 'public', 'pictures', ...segments)
+}
+
+export async function generateMetadata({ params }: Props) {
+  const segments = (await params)?.album || []
+  // Unknown albums are a 404, not an indexable page named after whatever was in the URL.
+  if (!fs.existsSync(albumDir(segments))) notFound()
+  // Title-case for the tab; the on-page heading capitalises the same text with CSS.
+  const title = albumTitle(segments).replace(/\b\w/g, (c) => c.toUpperCase())
+
+  return pageMetadata({
+    title,
+    description: `A collection of photos from ${title}.`,
+    path: `/pictures/${segments.map(encodeURIComponent).join('/')}`,
+  })
+}
+
 export default async function Page({ params }: Props) {
   const resolved = await params
   const segments = resolved?.album || []
   if (segments.length === 0) return null
 
-  const dir = path.join(process.cwd(), 'public', 'pictures', ...segments)
+  const dir = albumDir(segments)
 
   let entries: fs.Dirent[] = []
   try {
     entries = fs.readdirSync(dir, { withFileTypes: true })
-  } catch (e) {
-    return (
-      <div className="space-y-8">
-        <PageHeader label="pictures" title="Album not found" pop="var(--pop-tomato)">
-          Could not read album: {segments.join('/')}
-        </PageHeader>
-        <Link href="/pictures" className="btn-pop is-plain">
-          ← Back to all albums
-        </Link>
-      </div>
-    )
+  } catch {
+    notFound()
   }
 
   const subdirs = entries.filter((e) => e.isDirectory()).map((d) => d.name).sort().reverse()
   const imageFiles = entries.filter((e) => e.isFile() && /\.(jpe?g|png|webp|gif)$/i.test(e.name)).map((f) => f.name).sort().reverse()
 
-  const title = segments.map((s) => s.replace(/[-_]/g, ' ')).join(' / ')
+  const title = albumTitle(segments)
 
   // If this folder contains subfolders, show them as album cards (like /pictures)
   if (subdirs.length > 0) {

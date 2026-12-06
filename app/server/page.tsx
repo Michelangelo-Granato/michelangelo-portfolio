@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ContainerOrbitPanel } from 'app/components/container-orbit-panel'
 import { TelemetrySection } from 'app/components/telemetry'
 import { Trace, type TracePoint } from 'app/components/trace'
+import { pageMetadata } from 'app/lib/page-metadata'
 import { getServerSnapshot } from 'app/lib/server-dashboard'
 import type { ServiceUptime } from 'app/lib/server-dashboard-snapshot'
 import {
@@ -19,10 +20,11 @@ import {
   type Drive,
 } from 'app/lib/server-metrics'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Home Server',
   description: 'Live status board for my home server: library size, host load, storage headroom, and service health.',
-}
+  path: '/server',
+})
 
 export const revalidate = 60
 
