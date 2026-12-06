@@ -2,6 +2,13 @@ import type { CSSProperties } from 'react'
 
 import Contact from '../components/contact'
 import { PageHeader } from '../components/page-header'
+import { pageMetadata } from 'app/lib/page-metadata'
+
+export const metadata = pageMetadata({
+  title: 'Contact',
+  description: "Product engineering, platform work, homelab nerdery, or photography. Send a note and I'll reply directly.",
+  path: '/contact',
+})
 
 export default function Page() {
   return (

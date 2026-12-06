@@ -4,6 +4,13 @@ import type { CSSProperties } from 'react'
 import { PageHeader } from '../components/page-header'
 import { pop, popStyle } from '../components/pop'
 import { projects, type Project } from '../data/projects'
+import { pageMetadata } from 'app/lib/page-metadata'
+
+export const metadata = pageMetadata({
+  title: 'Projects',
+  description: 'Side projects, built for fun, for friends, or because something annoyed me enough to fix it.',
+  path: '/projects',
+})
 
 function Snapshot({ project, index }: Readonly<{ project: Project; index: number }>) {
   if (project.snapshotImage) {

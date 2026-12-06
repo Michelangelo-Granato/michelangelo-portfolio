@@ -3,6 +3,13 @@ import Link from 'next/link'
 import type { CSSProperties } from 'react'
 
 import { PageHeader } from '../components/page-header'
+import { pageMetadata } from 'app/lib/page-metadata'
+
+export const metadata = pageMetadata({
+  title: 'Pictures',
+  description: 'A collection of memories from my travels.',
+  path: '/pictures',
+})
 
 const albums = [
   {

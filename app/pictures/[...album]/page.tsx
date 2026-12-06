@@ -4,11 +4,28 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 import { PageHeader } from '../../components/page-header'
+import { pageMetadata } from 'app/lib/page-metadata'
 
 type Props = { params: Promise<{ album: string[] }> }
 
 function tidyTitle(filename: string) {
   return filename.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+}
+
+function albumTitle(segments: string[]) {
+  return segments.map((s) => s.replace(/[-_]/g, ' ')).join(' / ')
+}
+
+export async function generateMetadata({ params }: Props) {
+  const segments = (await params)?.album || []
+  // Title-case for the tab; the on-page heading capitalises the same text with CSS.
+  const title = albumTitle(segments).replace(/\b\w/g, (c) => c.toUpperCase())
+
+  return pageMetadata({
+    title,
+    description: `A collection of photos from ${title}.`,
+    path: `/pictures/${segments.map(encodeURIComponent).join('/')}`,
+  })
 }
 
 export default async function Page({ params }: Props) {
@@ -37,7 +54,7 @@ export default async function Page({ params }: Props) {
   const subdirs = entries.filter((e) => e.isDirectory()).map((d) => d.name).sort().reverse()
   const imageFiles = entries.filter((e) => e.isFile() && /\.(jpe?g|png|webp|gif)$/i.test(e.name)).map((f) => f.name).sort().reverse()
 
-  const title = segments.map((s) => s.replace(/[-_]/g, ' ')).join(' / ')
+  const title = albumTitle(segments)
 
   // If this folder contains subfolders, show them as album cards (like /pictures)
   if (subdirs.length > 0) {

@@ -2,6 +2,10 @@ import Link from 'next/link'
 import type { CSSProperties } from 'react'
 
 import { popStyle } from './components/pop'
+import { baseUrl } from './sitemap'
+
+// Set here rather than in the layout so nested pages never inherit it.
+export const metadata = { alternates: { canonical: baseUrl } }
 
 const links = [
   { name: 'About', url: '/about', external: false, description: 'Who I am, where I work, what I care about.' },
