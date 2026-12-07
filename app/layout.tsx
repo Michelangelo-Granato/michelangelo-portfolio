@@ -1,5 +1,5 @@
 import './global.css'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import { Navbar } from './components/nav'
@@ -15,6 +15,14 @@ const bricolage = Bricolage_Grotesque({
   variable: '--font-bricolage',
   display: 'swap',
 })
+
+// Tint the mobile browser toolbar to match --page-bg in global.css.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fff4e4' },
+    { media: '(prefers-color-scheme: dark)', color: '#17111f' },
+  ],
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
