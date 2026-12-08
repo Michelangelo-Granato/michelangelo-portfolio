@@ -17,14 +17,30 @@ function albumTitle(segments: string[]) {
   return segments.map((s) => s.replace(/[-_]/g, ' ')).join(' / ')
 }
 
-function albumDir(segments: string[]) {
-  return path.join(process.cwd(), 'public', 'pictures', ...segments)
+const picturesRoot = path.join(process.cwd(), 'public', 'pictures')
+
+// Resolve an album's directory, or null if the URL can't name a real album
+// inside public/pictures (empty, dot or separator-bearing segments, or a path
+// that escapes the root).
+function albumDir(segments: string[]): string | null {
+  if (segments.length === 0) return null
+  const safe = segments.every(
+    (s) => s !== '' && s !== '.' && s !== '..' && !/[\\/\0]/.test(s)
+  )
+  if (!safe) return null
+  const dir = path.resolve(picturesRoot, ...segments)
+  if (!dir.startsWith(picturesRoot + path.sep)) return null
+  try {
+    return fs.statSync(dir).isDirectory() ? dir : null
+  } catch {
+    return null
+  }
 }
 
 export async function generateMetadata({ params }: Props) {
   const segments = (await params)?.album || []
   // Unknown albums are a 404, not an indexable page named after whatever was in the URL.
-  if (!fs.existsSync(albumDir(segments))) notFound()
+  if (!albumDir(segments)) notFound()
   // Title-case for the tab; the on-page heading capitalises the same text with CSS.
   const title = albumTitle(segments).replace(/\b\w/g, (c) => c.toUpperCase())
 
@@ -38,9 +54,8 @@ export async function generateMetadata({ params }: Props) {
 export default async function Page({ params }: Props) {
   const resolved = await params
   const segments = resolved?.album || []
-  if (segments.length === 0) return null
-
   const dir = albumDir(segments)
+  if (!dir) notFound()
 
   let entries: fs.Dirent[] = []
   try {
