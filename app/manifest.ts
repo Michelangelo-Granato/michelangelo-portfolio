@@ -1,0 +1,19 @@
+import type { MetadataRoute } from 'next'
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: 'Michelangelo Granato - Portfolio',
+    short_name: 'Michelangelo',
+    description:
+      'Portfolio of Michelangelo Granato, a full-stack developer building clean systems and thoughtful digital products.',
+    start_url: '/',
+    display: 'browser',
+    // Matches --page-bg in global.css (light theme).
+    background_color: '#fff4e4',
+    theme_color: '#fff4e4',
+    icons: [
+      { src: '/icon', sizes: '32x32', type: 'image/png' },
+      { src: '/apple-icon', sizes: '180x180', type: 'image/png' },
+    ],
+  }
+}
