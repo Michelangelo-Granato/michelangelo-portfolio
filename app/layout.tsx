@@ -95,7 +95,7 @@ const Layout: React.FC<LayoutProps> = ({
             Skip to content
           </a>
           <Navbar />
-          <main id="content" className="min-w-0 px-4 pt-36 sm:pt-28 md:px-6 md:pt-32">
+          <main id="content" className="min-w-0 [overflow-x:clip] px-4 pt-36 sm:pt-28 md:px-6 md:pt-32">
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
               {children}
             </div>

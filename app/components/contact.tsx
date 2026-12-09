@@ -244,7 +244,7 @@ const Contact: React.FC = () => {
                 <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-soft)]">{label}</dt>
                 <dd className="mt-1.5">
                   {href ? (
-                    <a href={href} className="text-[15px] font-semibold text-[var(--ink-strong)] underline-offset-4 hover:underline">
+                    <a href={href} className="text-[15px] font-semibold text-[var(--ink-strong)] [overflow-wrap:anywhere] underline-offset-4 hover:underline">
                       {value}
                     </a>
                   ) : (

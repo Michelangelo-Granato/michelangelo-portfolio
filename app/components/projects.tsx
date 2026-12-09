@@ -31,7 +31,7 @@ export default function Projects() {
           className={`pop-card is-interactive flex flex-col p-6 lg:p-8 ${spans[index % spans.length]}`}
           style={{ '--tilt': index % 2 ? '0.6deg' : '-0.6deg' } as CSSProperties}
         >
-          <div className="mb-5 flex items-start justify-between gap-4">
+          <div className="mb-5 flex items-start justify-between gap-4 max-[360px]:flex-wrap">
             <div>
               <span className="chip mb-3" style={popStyle(index)}>
                 {String(index + 1).padStart(2, '0')}
