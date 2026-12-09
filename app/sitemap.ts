@@ -1,4 +1,5 @@
 import { getBlogPosts } from 'app/blog/utils'
+import { albumPath, listAlbums } from 'app/lib/picture-albums'
 
 export const baseUrl = 'https://codebymic.com'
 
@@ -17,10 +18,19 @@ export default async function sitemap() {
     paths.push('/blog')
   }
 
+  let today = new Date().toISOString().split('T')[0]
+
   let routes = paths.map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date().toISOString().split('T')[0],
+    lastModified: today,
   }))
 
-  return [...routes, ...blogs]
+  // Photo albums are generated from the folders in public/pictures, so new
+  // albums show up here without touching this file.
+  let albums = listAlbums().map((segments) => ({
+    url: `${baseUrl}${albumPath(segments)}`,
+    lastModified: today,
+  }))
+
+  return [...routes, ...albums, ...blogs]
 }
