@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { pop } from './pop'
 
@@ -50,6 +50,34 @@ export function Navbar() {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   const isDark = mounted && current === 'dark'
+  const listRef = useRef<HTMLUListElement>(null)
+  // The right-edge fade hints that more links are off-screen; drop it once
+  // the list is scrolled to the end so the last pill isn't faded out.
+  const [atEnd, setAtEnd] = useState(false)
+  const updateAtEnd = () => {
+    const list = listRef.current
+    if (list) setAtEnd(list.scrollLeft + list.clientWidth >= list.scrollWidth - 1)
+  }
+  useEffect(() => {
+    updateAtEnd()
+    window.addEventListener('resize', updateAtEnd)
+    return () => window.removeEventListener('resize', updateAtEnd)
+  }, [])
+
+  // On phones the links scroll sideways and start at the left edge, so the
+  // active pill for later pages (pictures, contact) would begin off-screen.
+  // Centre it by scrolling the list only, never the page.
+  useEffect(() => {
+    const list = listRef.current
+    const active = list?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!list || !active || list.scrollWidth <= list.clientWidth) return
+
+    const listBox = list.getBoundingClientRect()
+    const activeBox = active.getBoundingClientRect()
+    const offset = activeBox.left - listBox.left - (listBox.width - activeBox.width) / 2
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    list.scrollTo({ left: list.scrollLeft + offset, behavior: reduceMotion ? 'auto' : 'smooth' })
+  }, [pathname])
 
   return (
     <nav className="fixed left-0 top-0 z-50 w-full" id="nav">
@@ -73,7 +101,14 @@ export function Navbar() {
             </div>
 
             <div className="flex items-center gap-1.5">
-              <ul className="-mx-1 flex flex-1 items-center gap-1 overflow-x-auto px-1 py-1 [mask-image:linear-gradient(90deg,#000_82%,transparent)] [scrollbar-width:none] sm:[mask-image:none]">
+              <ul
+                ref={listRef}
+                onScroll={updateAtEnd}
+                className={[
+                  '-mx-1 flex flex-1 items-center gap-1 overflow-x-auto px-1 py-1 [scrollbar-width:none]',
+                  atEnd ? '' : '[mask-image:linear-gradient(90deg,#000_82%,transparent)] sm:[mask-image:none]',
+                ].join(' ')}
+              >
                 {navItems.map(({ path, name }, index) => {
                   const active = path === '/' ? pathname === path : pathname === path || pathname.startsWith(path + '/')
                   return (
