@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 
 import { PageHeader } from '../../components/page-header'
 import { pageMetadata } from 'app/lib/page-metadata'
+import { imagePattern, picturesRoot } from 'app/lib/picture-albums'
 
 type Props = { params: Promise<{ album: string[] }> }
 
@@ -16,8 +17,6 @@ function tidyTitle(filename: string) {
 function albumTitle(segments: string[]) {
   return segments.map((s) => s.replace(/[-_]/g, ' ')).join(' / ')
 }
-
-const picturesRoot = path.join(process.cwd(), 'public', 'pictures')
 
 // Resolve an album's directory, or null if the URL can't name a real album
 // inside public/pictures (empty, dot or separator-bearing segments, or a path
@@ -65,7 +64,7 @@ export default async function Page({ params }: Props) {
   }
 
   const subdirs = entries.filter((e) => e.isDirectory()).map((d) => d.name).sort().reverse()
-  const imageFiles = entries.filter((e) => e.isFile() && /\.(jpe?g|png|webp|gif)$/i.test(e.name)).map((f) => f.name).sort().reverse()
+  const imageFiles = entries.filter((e) => e.isFile() && imagePattern.test(e.name)).map((f) => f.name).sort().reverse()
 
   const title = albumTitle(segments)
 
@@ -75,7 +74,7 @@ export default async function Page({ params }: Props) {
       const subdirPath = path.join(dir, sub)
       let cover = '/pictures/placeholder.jpg'
       try {
-        const subEntries = fs.readdirSync(subdirPath).filter((f) => /\.(jpe?g|png|webp|gif)$/i.test(f)).sort().reverse()
+        const subEntries = fs.readdirSync(subdirPath).filter((f) => imagePattern.test(f)).sort().reverse()
         if (subEntries.length > 0) cover = `/pictures/${[...segments, sub].join('/')}/${subEntries[0]}`
       } catch (e) {
         // ignore — use placeholder if no images or can't read
