@@ -7,6 +7,10 @@ type ImageItem = { id: number; title: string; src: string; date?: string }
 
 const SWIPE_MIN_PX = 50
 
+function isZoomed() {
+  return typeof window !== 'undefined' && !!window.visualViewport && window.visualViewport.scale > 1
+}
+
 export default function LightboxGallery({ images }: { images: ImageItem[] }) {
   const [open, setOpen] = useState(false)
   const [index, setIndex] = useState(0)
@@ -19,6 +23,9 @@ export default function LightboxGallery({ images }: { images: ImageItem[] }) {
   // last gesture was a swipe so its trailing click doesn't close the dialog.
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
   const swiped = useRef(false)
+  // Whether the page is pinch-zoomed. While zoomed, one-finger drags pan the
+  // photo instead of swiping, so swipe tracking and the touch-action limit are off.
+  const [zoomed, setZoomed] = useState(false)
 
   const multiple = images.length > 1
 
@@ -35,6 +42,10 @@ export default function LightboxGallery({ images }: { images: ImageItem[] }) {
 
   const onPointerDown = (e: React.PointerEvent) => {
     swiped.current = false
+    if (isZoomed()) {
+      swipeStart.current = null
+      return
+    }
     // Only one-finger touches that start off the buttons count; a second
     // finger means a pinch, and the buttons handle their own taps.
     const onButton = (e.target as Element).closest('button')
@@ -58,6 +69,15 @@ export default function LightboxGallery({ images }: { images: ImageItem[] }) {
   const cancelSwipe = () => {
     swipeStart.current = null
   }
+
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!open || !viewport) return
+    const update = () => setZoomed(isZoomed())
+    update()
+    viewport.addEventListener('resize', update)
+    return () => viewport.removeEventListener('resize', update)
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -127,7 +147,7 @@ export default function LightboxGallery({ images }: { images: ImageItem[] }) {
           role="dialog"
           aria-modal="true"
           aria-label={images[index].title}
-          className="fixed inset-0 z-[55] flex items-center justify-center overscroll-contain bg-[#1b1325]/90 backdrop-blur-sm [touch-action:pan-y_pinch-zoom]"
+          className={`fixed inset-0 z-[55] flex items-center justify-center overscroll-contain bg-[#1b1325]/90 backdrop-blur-sm ${zoomed ? '' : '[touch-action:pan-y_pinch-zoom]'}`}
           onClick={() => {
             if (swiped.current) {
               swiped.current = false
