@@ -119,6 +119,19 @@ html.dark {
   }
 }
 
+/* The nav is fixed (~128px tall on phones, ~80px from sm up). Reserve that
+   space when the browser scrolls a focused element or #anchor into view so it
+   doesn't land underneath the nav. Mirrors the pt-36 / sm:pt-28 on <main>. */
+html {
+  scroll-padding-top: 9rem;
+}
+
+@media (min-width: 640px) {
+  html {
+    scroll-padding-top: 6.5rem;
+  }
+}
+
 html {
   color: var(--ink-strong);
   background-color: var(--page-bg);
