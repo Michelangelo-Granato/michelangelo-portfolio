@@ -9,6 +9,8 @@ import Footer from './components/footer'
 import { baseUrl } from './sitemap'
 import { ThemeProvider } from 'next-themes'
 import { Bricolage_Grotesque } from 'next/font/google'
+import { ThemeColorSync } from './components/theme-color-sync'
+import { themeColors } from './lib/theme-colors'
 
 const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
@@ -17,10 +19,11 @@ const bricolage = Bricolage_Grotesque({
 })
 
 // Tint the mobile browser toolbar to match --page-bg in global.css.
+// ThemeColorSync keeps these in step with the nav's manual theme toggle.
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fff4e4' },
-    { media: '(prefers-color-scheme: dark)', color: '#17111f' },
+    { media: '(prefers-color-scheme: light)', color: themeColors.light },
+    { media: '(prefers-color-scheme: dark)', color: themeColors.dark },
   ],
 }
 
@@ -87,6 +90,7 @@ const Layout: React.FC<LayoutProps> = ({
     >
       <body className="antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <ThemeColorSync />
           <a
             href="#content"
             className="btn-pop sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70]"
