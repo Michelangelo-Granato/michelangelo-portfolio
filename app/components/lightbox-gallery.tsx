@@ -5,6 +5,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 type ImageItem = { id: number; title: string; src: string; date?: string }
 
+const SWIPE_MIN_PX = 50
+
+function isZoomed() {
+  return typeof window !== 'undefined' && !!window.visualViewport && window.visualViewport.scale > 1
+}
+
 export default function LightboxGallery({ images }: { images: ImageItem[] }) {
   const [open, setOpen] = useState(false)
   const [index, setIndex] = useState(0)
@@ -13,6 +19,13 @@ export default function LightboxGallery({ images }: { images: ImageItem[] }) {
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([])
   // The thumbnail that opened the lightbox, so focus can go back to it on close.
   const openerRef = useRef(0)
+  // Where a one-finger touch started, for swipe navigation, and whether the
+  // last gesture was a swipe so its trailing click doesn't close the dialog.
+  const swipeStart = useRef<{ x: number; y: number } | null>(null)
+  const swiped = useRef(false)
+  // Whether the page is pinch-zoomed. While zoomed, one-finger drags pan the
+  // photo instead of swiping, so swipe tracking and the touch-action limit are off.
+  const [zoomed, setZoomed] = useState(false)
 
   const multiple = images.length > 1
 
@@ -26,6 +39,45 @@ export default function LightboxGallery({ images }: { images: ImageItem[] }) {
 
   const prev = useCallback(() => setIndex((i) => (i - 1 + images.length) % images.length), [images.length])
   const next = useCallback(() => setIndex((i) => (i + 1) % images.length), [images.length])
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    swiped.current = false
+    if (isZoomed()) {
+      swipeStart.current = null
+      return
+    }
+    // Only one-finger touches that start off the buttons count; a second
+    // finger means a pinch, and the buttons handle their own taps.
+    const onButton = (e.target as Element).closest('button')
+    swipeStart.current =
+      multiple && e.pointerType === 'touch' && e.isPrimary && !onButton ? { x: e.clientX, y: e.clientY } : null
+  }
+
+  const onPointerUp = (e: React.PointerEvent) => {
+    const start = swipeStart.current
+    swipeStart.current = null
+    if (!start || !e.isPrimary) return
+    const dx = e.clientX - start.x
+    const dy = e.clientY - start.y
+    // Mostly-horizontal and long enough to be deliberate; taps and vertical drags are ignored.
+    if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return
+    swiped.current = true
+    if (dx < 0) next()
+    else prev()
+  }
+
+  const cancelSwipe = () => {
+    swipeStart.current = null
+  }
+
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!open || !viewport) return
+    const update = () => setZoomed(isZoomed())
+    update()
+    viewport.addEventListener('resize', update)
+    return () => viewport.removeEventListener('resize', update)
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -95,8 +147,17 @@ export default function LightboxGallery({ images }: { images: ImageItem[] }) {
           role="dialog"
           aria-modal="true"
           aria-label={images[index].title}
-          className="fixed inset-0 z-[55] flex items-center justify-center overscroll-contain bg-[#1b1325]/90 backdrop-blur-sm"
-          onClick={close}
+          className={`fixed inset-0 z-[55] flex items-center justify-center overscroll-contain bg-[#1b1325]/90 backdrop-blur-sm ${zoomed ? '' : '[touch-action:pan-y_pinch-zoom]'}`}
+          onClick={() => {
+            if (swiped.current) {
+              swiped.current = false
+              return
+            }
+            close()
+          }}
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          onPointerCancel={cancelSwipe}
         >
           {multiple && (
             <button
