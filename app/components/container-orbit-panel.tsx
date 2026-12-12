@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { CONTAINER_GROUPS, type ContainerGroup, type ContainerSnapshot } from 'app/lib/server-dashboard-snapshot'
 
@@ -18,6 +18,29 @@ const ContainerOrbit = dynamic(() => import('app/components/container-orbit'), {
     </div>
   ),
 })
+
+/** three.js throws when WebGL is unavailable (GPU acceleration off, some
+ *  hardened browsers), and the lazy chunk can fail to download. Either would
+ *  otherwise take the whole page down, so contain it to this panel. */
+class OrbitBoundary extends Component<
+  Readonly<{ fallback: ReactNode; onError: () => void; children: ReactNode }>,
+  { failed: boolean }
+> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  componentDidCatch(error: unknown) {
+    console.error('Container orbit view failed to start:', error)
+    this.props.onError()
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}
 
 const GROUP_SWATCH: Record<ContainerGroup, string> = {
   media: 'var(--series-cpu)',
@@ -48,6 +71,8 @@ export function ContainerOrbitPanel({
   const [visible, setVisible] = useState(false)
   const [activeGroup, setActiveGroup] = useState<ContainerGroup | null>(null)
   const [selected, setSelected] = useState<ContainerSnapshot | null>(null)
+  const [unavailable, setUnavailable] = useState(false)
+  const handleOrbitError = useCallback(() => setUnavailable(true), [])
   const anchorRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -125,13 +150,27 @@ export function ContainerOrbitPanel({
 
       <div ref={anchorRef}>
         {visible ? (
-          <ContainerOrbit
-            containers={containers}
-            hostCpuPercent={hostCpuPercent}
-            activeGroup={activeGroup}
-            onSelectGroup={handleSelectGroup}
-            onSelectContainer={handleSelectContainer}
-          />
+          <OrbitBoundary
+            onError={handleOrbitError}
+            fallback={
+              <div
+                role="status"
+                className="flex h-[400px] w-full items-center justify-center rounded-xl border border-dashed border-[var(--line)] p-6 text-center text-sm leading-6 text-[var(--ink-soft)] md:h-[500px]"
+                style={{ background: 'var(--chart-surface)' }}
+              >
+                The 3D view couldn&apos;t start in this browser (it needs WebGL). The same figures are in the table
+                below.
+              </div>
+            }
+          >
+            <ContainerOrbit
+              containers={containers}
+              hostCpuPercent={hostCpuPercent}
+              activeGroup={activeGroup}
+              onSelectGroup={handleSelectGroup}
+              onSelectContainer={handleSelectContainer}
+            />
+          </OrbitBoundary>
         ) : (
           <div
             className="h-[400px] w-full rounded-xl border border-dashed border-[var(--line)] md:h-[500px]"
@@ -191,7 +230,9 @@ export function ContainerOrbitPanel({
 
       {/* A WebGL canvas is invisible to a screen reader, so the same figures
           stay available as text. */}
-      <details className="mt-3 text-xs text-[var(--ink-soft)]">
+      {/* Opened automatically when the 3D view is unavailable, since the table
+          is then the only view of the data. */}
+      <details className="mt-3 text-xs text-[var(--ink-soft)]" open={unavailable || undefined}>
         <summary className="cursor-pointer select-none hover:text-[var(--ink)]">
           View as table{activeGroup ? ` (${GROUP_LABEL[activeGroup]})` : ''}
         </summary>
