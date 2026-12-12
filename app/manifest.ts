@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { themeColors } from './lib/theme-colors'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -9,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     display: 'browser',
     // Matches --page-bg in global.css (light theme).
-    background_color: '#fff4e4',
-    theme_color: '#fff4e4',
+    background_color: themeColors.light,
+    theme_color: themeColors.light,
     icons: [
       { src: '/icon', sizes: '32x32', type: 'image/png' },
       { src: '/apple-icon', sizes: '180x180', type: 'image/png' },
