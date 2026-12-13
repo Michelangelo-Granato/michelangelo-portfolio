@@ -4,6 +4,17 @@ import { CustomMDX } from 'app/components/mdx'
 import { formatDate, getBlogPosts } from 'app/blog/utils'
 import { baseUrl } from 'app/sitemap'
 
+function absoluteImageUrl(post) {
+  let { image, title } = post.metadata
+  if (!image) {
+    return `${baseUrl}/og?title=${encodeURIComponent(title)}`
+  }
+  if (/^https?:\/\//.test(image)) {
+    return image
+  }
+  return `${baseUrl}${image.startsWith('/') ? '' : '/'}${image}`
+}
+
 export async function generateStaticParams() {
   let posts = getBlogPosts()
 
@@ -12,8 +23,13 @@ export async function generateStaticParams() {
   }))
 }
 
-export function generateMetadata({ params }) {
-  let post = getBlogPosts().find((post) => post.slug === params.slug)
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  let { slug } = await params
+  let post = getBlogPosts().find((post) => post.slug === slug)
   if (!post) {
     return
   }
@@ -22,15 +38,13 @@ export function generateMetadata({ params }) {
     title,
     publishedAt: publishedTime,
     summary: description,
-    image,
   } = post.metadata
-  let ogImage = image
-    ? image
-    : `${baseUrl}/og?title=${encodeURIComponent(title)}`
+  let ogImage = absoluteImageUrl(post)
 
   return {
     title,
     description,
+    alternates: { canonical: `${baseUrl}/blog/${post.slug}` },
     openGraph: {
       title,
       description,
@@ -52,8 +66,13 @@ export function generateMetadata({ params }) {
   }
 }
 
-export default function Blog({ params }) {
-  let post = getBlogPosts().find((post) => post.slug === params.slug)
+export default async function Blog({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  let { slug } = await params
+  let post = getBlogPosts().find((post) => post.slug === slug)
 
   if (!post) {
     notFound()
@@ -72,13 +91,12 @@ export default function Blog({ params }) {
             datePublished: post.metadata.publishedAt,
             dateModified: post.metadata.publishedAt,
             description: post.metadata.summary,
-            image: post.metadata.image
-              ? `${baseUrl}${post.metadata.image}`
-              : `/og?title=${encodeURIComponent(post.metadata.title)}`,
+            image: absoluteImageUrl(post),
             url: `${baseUrl}/blog/${post.slug}`,
             author: {
               '@type': 'Person',
-              name: 'My Portfolio',
+              name: 'Michelangelo Granato',
+              url: baseUrl,
             },
           }),
         }}
