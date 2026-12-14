@@ -104,7 +104,7 @@ export default async function Page({ params }: Props) {
                 <Image src={album.cover} alt={`Cover photo of ${album.title}`} fill sizes="(max-width: 1024px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
               </div>
               <div className="px-2 pt-5">
-                <h3 className="display-xl text-3xl text-[var(--ink-strong)]">{album.title}</h3>
+                <h2 className="display-xl text-3xl text-[var(--ink-strong)]">{album.title}</h2>
                 <p className="mt-1 text-sm text-[var(--ink-soft)]">{album.description}</p>
               </div>
             </Link>
