@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { CSSProperties } from 'react'
 
 import { popStyle } from './components/pop'
+import { StackMarquee } from './components/stack-marquee'
 import { baseUrl } from './sitemap'
 
 // Set here rather than in the layout so nested pages never inherit it.
@@ -122,22 +123,7 @@ export default function Page() {
       </section>
 
       {/* Stack marquee: full-bleed */}
-      <div className="relative left-1/2 w-screen -translate-x-1/2 -rotate-1">
-        <div className="marquee py-3.5" aria-label={`Stack: ${stack.join(', ')}`}>
-          <div className="marquee-track" aria-hidden>
-            {[0, 1].map((copy) => (
-              <div key={copy} className="flex shrink-0 items-center">
-                {stack.map((item) => (
-                  <span key={`${copy}-${item}`} className="display-xl flex items-center whitespace-nowrap px-6 text-2xl md:text-3xl">
-                    {item}
-                    <span className="ml-12 text-[var(--pop-sun)]">✦</span>
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+      <StackMarquee items={stack} />
 
       {/* Link bento */}
       <section className="space-y-8">
