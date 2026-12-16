@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { CustomMDX } from 'app/components/mdx'
 import { formatDate, getBlogPosts } from 'app/blog/utils'
 import { baseUrl } from 'app/sitemap'
+import { feedAlternateTypes } from 'app/lib/page-metadata'
 
 function absoluteImageUrl(post) {
   let { image, title } = post.metadata
@@ -44,7 +45,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical: `${baseUrl}/blog/${post.slug}` },
+    alternates: { canonical: `${baseUrl}/blog/${post.slug}`, types: feedAlternateTypes() },
     openGraph: {
       title,
       description,

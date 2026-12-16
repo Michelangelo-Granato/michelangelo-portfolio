@@ -11,6 +11,7 @@ import { ThemeProvider } from 'next-themes'
 import { Bricolage_Grotesque } from 'next/font/google'
 import { ThemeColorSync } from './components/theme-color-sync'
 import { themeColors } from './lib/theme-colors'
+import { feedAlternateTypes, siteDescription } from './lib/page-metadata'
 
 const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
@@ -33,7 +34,8 @@ export const metadata: Metadata = {
     default: 'Michelangelo Granato - Portfolio',
     template: '%s | Michelangelo Granato',
   },
-  description: 'Portfolio of Michelangelo Granato, a full-stack developer building clean systems and thoughtful digital products.',
+  description: siteDescription,
+  alternates: { types: feedAlternateTypes() },
   openGraph: {
     title: 'Michelangelo Granato - Portfolio',
     description: 'Full-stack development, selected projects, photography, and writing by Michelangelo Granato.',

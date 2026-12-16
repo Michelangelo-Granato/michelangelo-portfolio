@@ -1,8 +1,26 @@
 import type { Metadata } from 'next'
 
+import { getBlogPosts } from 'app/blog/utils'
 import { baseUrl } from 'app/sitemap'
 
-const siteName = 'Michelangelo Granato'
+export const siteName = 'Michelangelo Granato'
+export const siteDescription =
+  'Portfolio of Michelangelo Granato, a full-stack developer building clean systems and thoughtful digital products.'
+
+/**
+ * `<link rel="alternate" type="application/rss+xml">` entries for
+ * `alternates.types`. Only advertised once a post is published, mirroring how
+ * the sitemap hides /blog while it's empty. Pages that set their own
+ * `alternates` must include this too, because Next replaces the layout's
+ * `alternates` object rather than merging it.
+ */
+export function feedAlternateTypes(): NonNullable<Metadata['alternates']>['types'] {
+  if (getBlogPosts().length === 0) {
+    return undefined
+  }
+
+  return { 'application/rss+xml': [{ url: `${baseUrl}/rss`, title: siteName }] }
+}
 
 /**
  * Metadata for a top-level page. Next replaces (rather than merges) nested
@@ -22,7 +40,7 @@ export function pageMetadata({
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: feedAlternateTypes() },
     openGraph: {
       title: fullTitle,
       description,
