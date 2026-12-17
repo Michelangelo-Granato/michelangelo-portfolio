@@ -3,9 +3,10 @@ import type { CSSProperties } from 'react'
 
 import { popStyle } from './components/pop'
 import { baseUrl } from './sitemap'
+import { feedAlternateTypes } from './lib/page-metadata'
 
 // Set here rather than in the layout so nested pages never inherit it.
-export const metadata = { alternates: { canonical: baseUrl } }
+export const metadata = { alternates: { canonical: baseUrl, types: feedAlternateTypes() } }
 
 const links = [
   { name: 'About', url: '/about', external: false, description: 'Who I am, where I work, what I care about.' },
