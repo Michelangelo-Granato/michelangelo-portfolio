@@ -30,7 +30,7 @@ export default function Footer() {
         </svg>
 
         <div className="relative">
-          <p className="label !text-[var(--on-pop)] opacity-70">the end of the page, not the conversation</p>
+          <p className="label !text-[var(--on-pop)] opacity-80">the end of the page, not the conversation</p>
           <h2 className="display-xl mt-4 max-w-2xl text-5xl md:text-7xl">Let&apos;s keep in touch.</h2>
           <p className="mt-5 max-w-xl text-[15px] font-medium leading-6">
             Full-stack work, photography, experiments, and notes from the things I build.
