@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 const CONTACT_EMAIL = 'michelangelo.granato.1@gmail.com';
 
@@ -70,6 +70,8 @@ const Contact: React.FC = () => {
 
   const [handoff, setHandoff] = useState<{ subject: string; body: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const manualCopyRef = useRef<HTMLTextAreaElement>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,15 +90,25 @@ const Contact: React.FC = () => {
     // common on webmail. Always surface the message so it is never just lost.
     setHandoff({ subject: subjectLine, body: bodyText });
     setCopied(false);
+    setCopyFailed(false);
   };
+
+  const fullMessage = handoff ? `To: ${CONTACT_EMAIL}\nSubject: ${handoff.subject}\n\n${handoff.body}` : '';
 
   const copyMessage = async () => {
     if (!handoff) return;
     try {
-      await navigator.clipboard.writeText(`To: ${CONTACT_EMAIL}\nSubject: ${handoff.subject}\n\n${handoff.body}`);
+      await navigator.clipboard.writeText(fullMessage);
       setCopied(true);
+      setCopyFailed(false);
     } catch {
       setCopied(false);
+      setCopyFailed(true);
+      // Wait for the textarea to render, then select it so it can be copied by hand.
+      setTimeout(() => {
+        manualCopyRef.current?.focus();
+        manualCopyRef.current?.select();
+      }, 0);
     }
   };
 
@@ -208,6 +220,25 @@ const Contact: React.FC = () => {
               <button type="button" onClick={copyMessage} className="btn-pop is-plain is-small mt-3">
                 {copied ? 'Copied ✓' : 'Copy message'}
               </button>
+              {copyFailed && (
+                <div className="mt-3">
+                  <p className="text-sm font-medium leading-6">
+                    Couldn&apos;t copy automatically. Select the text below and copy it.
+                  </p>
+                  <label htmlFor="manual-copy" className="sr-only">
+                    Message to copy
+                  </label>
+                  <textarea
+                    id="manual-copy"
+                    ref={manualCopyRef}
+                    readOnly
+                    value={fullMessage}
+                    rows={8}
+                    onFocus={(e) => e.currentTarget.select()}
+                    className="field mt-2 w-full resize-y text-sm"
+                  />
+                </div>
+              )}
             </div>
           )}
         </form>
