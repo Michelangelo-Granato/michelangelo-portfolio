@@ -77,7 +77,7 @@ export default function Page() {
           </p>
         </div>
         <div className="pop-card p-7 md:p-9" data-pop style={popStyle(1)}>
-          <p className="label mb-5 !text-[var(--on-pop)] opacity-70">working style</p>
+          <p className="label mb-5 !text-[var(--on-pop)] opacity-80">working style</p>
           <ul className="space-y-4">
             {workingStyle.map((item, index) => (
               <li key={item} className="flex gap-3 text-[15px] font-semibold leading-6">

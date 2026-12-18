@@ -84,7 +84,7 @@ export default function Page() {
         <div className="rise relative mx-auto w-full max-w-md" style={{ '--i': 2 } as CSSProperties}>
           <div className="pop-card overflow-hidden p-6 md:p-7" data-pop style={popStyle(1)}>
             <div className="flex items-start justify-between gap-4">
-              <span className="label !text-[var(--on-pop)] opacity-70">currently</span>
+              <span className="label !text-[var(--on-pop)] opacity-80">currently</span>
               <svg className="spin-slow" width="54" height="54" viewBox="0 0 100 100" aria-hidden>
                 <path
                   d="M50 4 58 30 84 16 70 42 96 50 70 58 84 84 58 70 50 96 42 70 16 84 30 58 4 50 30 42 16 16 42 30Z"
@@ -105,11 +105,11 @@ export default function Page() {
 
           <div className="mt-5 grid grid-cols-2 gap-5">
             <div className="pop-card p-5" data-pop style={popStyle(3, { '--tilt': '1.4deg', transform: 'rotate(1.4deg)' } as CSSProperties)}>
-              <span className="label !text-[var(--on-pop)] opacity-70">mode</span>
+              <span className="label !text-[var(--on-pop)] opacity-80">mode</span>
               <p className="font-display mt-2 text-lg font-bold leading-tight">Practical &amp; opinionated</p>
             </div>
             <div className="pop-card p-5" data-pop style={popStyle(4, { transform: 'rotate(-1.6deg)' } as CSSProperties)}>
-              <span className="label !text-[var(--on-pop)] opacity-70">based in</span>
+              <span className="label !text-[var(--on-pop)] opacity-80">based in</span>
               <p className="font-display mt-2 text-lg font-bold leading-tight">Toronto, ON 🍁</p>
             </div>
           </div>
@@ -153,7 +153,7 @@ export default function Page() {
                 style={popStyle(index)}
               >
                 <div className="flex items-start justify-between">
-                  <span className="label !text-[var(--on-pop)] opacity-70">
+                  <span className="label !text-[var(--on-pop)] opacity-80">
                     {String(index + 1).padStart(2, '0')} · {link.external ? 'off-site' : 'on-site'}
                   </span>
                   <span className="icon-bubble">
