@@ -6,9 +6,17 @@ import { notFound } from 'next/navigation'
 
 import { PageHeader } from '../../components/page-header'
 import { pageMetadata } from 'app/lib/page-metadata'
-import { imagePattern, picturesRoot } from 'app/lib/picture-albums'
+import { imagePattern, listAlbums, picturesRoot } from 'app/lib/picture-albums'
 
 type Props = { params: Promise<{ album: string[] }> }
+
+// Albums only change when photos are committed, so render every one at build
+// time and 404 anything else without touching the filesystem per request.
+export const dynamicParams = false
+
+export function generateStaticParams() {
+  return listAlbums().map((album) => ({ album }))
+}
 
 function tidyTitle(filename: string) {
   return filename.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
@@ -27,7 +35,9 @@ function albumDir(segments: string[]): string | null {
     (s) => s !== '' && s !== '.' && s !== '..' && !/[\\/\0]/.test(s)
   )
   if (!safe) return null
-  const dir = path.resolve(picturesRoot, ...segments)
+  // Pages are prerendered, so nothing here needs tracing into the function
+  // bundle; without the hint Turbopack traces the whole project.
+  const dir = path.resolve(/*turbopackIgnore: true*/ picturesRoot, ...segments)
   if (!dir.startsWith(picturesRoot + path.sep)) return null
   try {
     return fs.statSync(dir).isDirectory() ? dir : null
@@ -71,7 +81,7 @@ export default async function Page({ params }: Props) {
   // If this folder contains subfolders, show them as album cards (like /pictures)
   if (subdirs.length > 0) {
     const albums = subdirs.map((sub) => {
-      const subdirPath = path.join(dir, sub)
+      const subdirPath = path.join(/*turbopackIgnore: true*/ dir, sub)
       let cover = '/pictures/placeholder.jpg'
       try {
         const subEntries = fs.readdirSync(subdirPath).filter((f) => imagePattern.test(f)).sort().reverse()
