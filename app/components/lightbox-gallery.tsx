@@ -1,11 +1,15 @@
 "use client"
 
-import Image from 'next/image'
+import Image, { getImageProps } from 'next/image'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 type ImageItem = { id: number; title: string; src: string; date?: string }
 
 const SWIPE_MIN_PX = 50
+
+// Shared by the lightbox <Image> and the neighbour preloads, so both resolve
+// to the same optimized URL and the preloaded file is the one shown later.
+const LIGHTBOX_IMAGE = { width: 1600, height: 900, sizes: '90vw' } as const
 
 function isZoomed() {
   return typeof window !== 'undefined' && !!window.visualViewport && window.visualViewport.scale > 1
@@ -69,6 +73,25 @@ export default function LightboxGallery({ images }: { images: ImageItem[] }) {
   const cancelSwipe = () => {
     swipeStart.current = null
   }
+
+  // Warm the cache for the photos either side of the open one, so stepping
+  // with the arrows or a swipe shows the next frame straight away.
+  useEffect(() => {
+    if (!open || !multiple) return
+    const before = (index - 1 + images.length) % images.length
+    const after = (index + 1) % images.length
+    // In a two-photo album both neighbours are the same photo.
+    const neighbours = before === after ? [after] : [before, after]
+    for (const i of neighbours) {
+      const { props } = getImageProps({ ...LIGHTBOX_IMAGE, src: images[i].src, alt: '' })
+      const img = new window.Image()
+      // sizes and srcset before src, so the browser picks the same candidate
+      // the lightbox will request instead of fetching the fallback src.
+      if (props.sizes) img.sizes = props.sizes
+      if (props.srcSet) img.srcset = props.srcSet
+      img.src = props.src
+    }
+  }, [open, index, images, multiple])
 
   useEffect(() => {
     const viewport = window.visualViewport
@@ -177,10 +200,8 @@ export default function LightboxGallery({ images }: { images: ImageItem[] }) {
             <Image
               src={images[index].src}
               alt={images[index].title}
-              width={1600}
-              height={900}
+              {...LIGHTBOX_IMAGE}
               className="max-h-[85vh] max-w-[88vw] rounded-[14px] border-2 border-[#fff4e4] object-contain shadow-[8px_8px_0_#fff4e4]"
-              sizes="90vw"
             />
           </div>
 
