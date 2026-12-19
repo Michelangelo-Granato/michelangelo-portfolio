@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation'
 
 import { PageHeader } from '../../components/page-header'
 import { pageMetadata } from 'app/lib/page-metadata'
-import { imagePattern, listAlbums, picturesRoot } from 'app/lib/picture-albums'
+import { albumPath, imagePattern, listAlbums, picturesRoot } from 'app/lib/picture-albums'
 
 type Props = { params: Promise<{ album: string[] }> }
 
@@ -24,6 +24,19 @@ function tidyTitle(filename: string) {
 
 function albumTitle(segments: string[]) {
   return segments.map((s) => s.replace(/[-_]/g, ' ')).join(' / ')
+}
+
+// Nested albums step back one level to their parent album; top-level albums
+// go back to the full list at /pictures.
+function BackLink({ segments }: Readonly<{ segments: string[] }>) {
+  const parent = segments.slice(0, -1)
+  const href = parent.length > 0 ? albumPath(parent) : '/pictures'
+  const label = parent.length > 0 ? tidyTitle(parent[parent.length - 1]) : 'All albums'
+  return (
+    <Link href={href} className="btn-pop is-plain is-small">
+      ← {label}
+    </Link>
+  )
 }
 
 // Resolve an album's directory, or null if the URL can't name a real album
@@ -100,9 +113,7 @@ export default async function Page({ params }: Props) {
 
     return (
       <div className="space-y-12">
-        <Link href="/pictures" className="btn-pop is-plain is-small">
-          ← All albums
-        </Link>
+        <BackLink segments={segments} />
         <PageHeader label="pictures" title={<span className="capitalize">{title}</span>} pop="var(--pop-mint)">
           Albums inside {title}.
         </PageHeader>
@@ -136,9 +147,7 @@ export default async function Page({ params }: Props) {
 
   return (
     <div className="space-y-12">
-      <Link href="/pictures" className="btn-pop is-plain is-small">
-        ← All albums
-      </Link>
+      <BackLink segments={segments} />
       <PageHeader label={`${pictures.length} photos`} title={<span className="capitalize">{title}</span>} pop="var(--pop-mint)">
         A collection of photos from {title}. Click any one to see it big.
       </PageHeader>
