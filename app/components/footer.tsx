@@ -49,7 +49,7 @@ export default function Footer() {
                     style={{ '--pop': link.pop } as CSSProperties}
                   >
                     {link.name}
-                    <span aria-hidden>↗</span>
+                    {external && <span aria-hidden>↗</span>}
                   </a>
                 </li>
               )

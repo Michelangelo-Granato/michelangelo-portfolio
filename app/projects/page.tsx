@@ -2,8 +2,10 @@ import Image from 'next/image'
 import type { CSSProperties } from 'react'
 
 import { PageHeader } from '../components/page-header'
+import { SmartLink } from '../components/smart-link'
 import { pop, popStyle } from '../components/pop'
 import { projects, type Project } from '../data/projects'
+import { isExternal } from 'app/lib/links'
 import { pageMetadata } from 'app/lib/page-metadata'
 
 export const metadata = pageMetadata({
@@ -53,13 +55,14 @@ export default function Page() {
         {projects.map((project, index) => {
           const siteUrl = project.demoUrl || project.githubUrl
           const flip = index % 2 === 1
+          // Only links that leave the site get the new-tab arrow.
+          const arrow = isExternal(siteUrl) ? ' ↗' : ''
+          const demoArrow = project.demoUrl && isExternal(project.demoUrl) ? ' ↗' : ''
 
           return (
             <article key={project.title} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
-              <a
+              <SmartLink
                 href={siteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
                 aria-label={`Open ${project.title}`}
                 className={`pop-card group relative block aspect-[16/10] overflow-hidden ${flip ? 'lg:order-2' : ''}`}
                 style={{ '--tilt': flip ? '1deg' : '-1deg' } as CSSProperties}
@@ -69,9 +72,10 @@ export default function Page() {
                   className="sticker absolute bottom-4 left-4"
                   style={{ ...popStyle(index), '--tilt': flip ? '3deg' : '-3deg' } as CSSProperties}
                 >
-                  {project.demoUrl ? 'live ↗' : 'source ↗'}
+                  {project.demoUrl ? 'live' : 'source'}
+                  {arrow}
                 </span>
-              </a>
+              </SmartLink>
 
               <div className={flip ? 'lg:order-1' : ''}>
                 <p className="label mb-4 flex items-center gap-2">
@@ -92,9 +96,9 @@ export default function Page() {
                 </div>
                 <div className="mt-7 flex flex-wrap gap-3">
                   {project.demoUrl && (
-                    <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="btn-pop" style={popStyle(index)}>
-                      Try it out ↗
-                    </a>
+                    <SmartLink href={project.demoUrl} className="btn-pop" style={popStyle(index)}>
+                      Try it out{demoArrow}
+                    </SmartLink>
                   )}
                   <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="btn-pop is-plain">
                     Read the code
