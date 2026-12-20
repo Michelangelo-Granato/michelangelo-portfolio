@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react'
 
+import { isExternal } from 'app/lib/links'
 import { projects } from '../data/projects'
+import { SmartLink } from './smart-link'
 import { popStyle } from './pop'
 
 function GitHubIcon() {
@@ -11,9 +13,17 @@ function GitHubIcon() {
   )
 }
 
-function ExternalIcon() {
+/** Points up-right for links that leave the site, straight right for on-site ones. */
+function ExternalIcon({ external }: Readonly<{ external: boolean }>) {
   return (
-    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+    <svg
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+      aria-hidden
+      style={{ transform: external ? undefined : 'rotate(45deg)' }}
+    >
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M7 17 17 7M9 7h8v8" />
     </svg>
   )
@@ -49,16 +59,14 @@ export default function Projects() {
                 <GitHubIcon />
               </a>
               {project.demoUrl && (
-                <a
+                <SmartLink
                   href={project.demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="btn-pop !p-2.5"
                   style={popStyle(index)}
                   aria-label={`${project.title} live demo`}
                 >
-                  <ExternalIcon />
-                </a>
+                  <ExternalIcon external={isExternal(project.demoUrl)} />
+                </SmartLink>
               )}
             </div>
           </div>
