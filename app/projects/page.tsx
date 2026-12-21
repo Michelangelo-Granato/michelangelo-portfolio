@@ -22,6 +22,10 @@ function Snapshot({ project, index }: Readonly<{ project: Project; index: number
         alt={`Screenshot of ${project.title}`}
         fill
         sizes="(max-width: 1024px) 100vw, 45vw"
+        // The first screenshot sits just under the header and is usually the
+        // page's LCP element, so fetch it straight away; the rest stay lazy.
+        preload={index === 0}
+        fetchPriority={index === 0 ? 'high' : undefined}
         className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
       />
     )

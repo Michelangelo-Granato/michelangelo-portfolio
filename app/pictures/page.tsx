@@ -50,6 +50,10 @@ export default function Page() {
                 alt={`Cover photo of the ${album.title} album`}
                 fill
                 sizes="(max-width: 1024px) 100vw, 33vw"
+                // The first cover is above the fold on every screen size and is
+                // usually the LCP element; the others stay lazy.
+                preload={index === 0}
+                fetchPriority={index === 0 ? 'high' : undefined}
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
             </div>
