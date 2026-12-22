@@ -11,6 +11,13 @@ const SWIPE_MIN_PX = 50
 // to the same optimized URL and the preloaded file is the one shown later.
 const LIGHTBOX_IMAGE = { width: 1600, height: 900, sizes: '90vw' } as const
 
+// The open lightbox has its own history entry, marked with the index of the
+// photo it was opened on, so the browser's Back button closes it.
+function lightboxEntry(): number | null {
+  const marker = window.history.state?.lightbox
+  return typeof marker === 'number' ? marker : null
+}
+
 function isZoomed() {
   return typeof window !== 'undefined' && !!window.visualViewport && window.visualViewport.scale > 1
 }
@@ -27,19 +34,54 @@ export default function LightboxGallery({ images }: { images: ImageItem[] }) {
   // last gesture was a swipe so its trailing click doesn't close the dialog.
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
   const swiped = useRef(false)
+  // Set while waiting for the history step that closes the lightbox, so a
+  // second close can't go back twice and leave the album.
+  const closing = useRef(false)
   // Whether the page is pinch-zoomed. While zoomed, one-finger drags pan the
   // photo instead of swiping, so swipe tracking and the touch-action limit are off.
   const [zoomed, setZoomed] = useState(false)
 
   const multiple = images.length > 1
 
-  const openAt = useCallback((i: number) => {
+  const show = useCallback((i: number) => {
     openerRef.current = i
     setIndex(i)
     setOpen(true)
   }, [])
 
-  const close = useCallback(() => setOpen(false), [])
+  const openAt = useCallback(
+    (i: number) => {
+      window.history.pushState({ lightbox: i }, '')
+      show(i)
+    },
+    [show]
+  )
+
+  // Closing steps back over the lightbox's history entry; the popstate
+  // listener below then hides it, the same way the Back button does.
+  const close = useCallback(() => {
+    if (closing.current) return
+    if (lightboxEntry() === null) {
+      setOpen(false)
+      return
+    }
+    closing.current = true
+    window.history.back()
+  }, [])
+
+  // Follow the history: Back closes the lightbox, and Forward or a reload on
+  // its entry opens it again.
+  useEffect(() => {
+    const sync = () => {
+      closing.current = false
+      const entry = lightboxEntry()
+      if (entry !== null && entry < images.length) show(entry)
+      else setOpen(false)
+    }
+    sync()
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [images.length, show])
 
   const prev = useCallback(() => setIndex((i) => (i - 1 + images.length) % images.length), [images.length])
   const next = useCallback(() => setIndex((i) => (i + 1) % images.length), [images.length])
