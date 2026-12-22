@@ -261,6 +261,12 @@ export function formatHours(hours: number) {
   return `${new Intl.NumberFormat('en-US', { maximumFractionDigits: digits }).format(hours)} h`
 }
 
+/** The server lives in Toronto, and so do its clocks. Fixing the zone keeps the
+ *  server-rendered text and the browser's in agreement: left to the default,
+ *  one formats in UTC and the other in the visitor's zone, which breaks
+ *  hydration. */
+export const SERVER_TIME_ZONE = 'America/Toronto'
+
 export function formatClock(timestamp: string | null) {
   if (!timestamp) {
     return null
@@ -269,5 +275,14 @@ export function formatClock(timestamp: string | null) {
   if (Number.isNaN(date.getTime())) {
     return null
   }
-  return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+  // Spelled out because dateStyle/timeStyle can't be combined with timeZoneName.
+  return new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: SERVER_TIME_ZONE,
+    timeZoneName: 'short',
+  }).format(date)
 }
