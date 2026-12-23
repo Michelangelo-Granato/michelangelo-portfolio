@@ -195,7 +195,7 @@ export function Trace({
         <svg
           ref={frameRef}
           viewBox={`0 0 ${W} ${height}`}
-          className="block h-auto w-full touch-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--series-cpu)]"
+          className="block h-auto w-full touch-pan-y touch-pinch-zoom outline-none focus-visible:ring-2 focus-visible:ring-[var(--series-cpu)]"
           role="img"
           tabIndex={0}
           aria-label={`Trend over the last ${points.length} snapshots. ${summary}.`}
