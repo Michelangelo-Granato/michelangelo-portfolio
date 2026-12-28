@@ -152,7 +152,11 @@ export default async function Page({ params }: Props) {
         A collection of photos from {title}. Click any one to see it big.
       </PageHeader>
 
-      <LightboxGallery images={pictures} />
+      {/* Wrapped so space-y-12's top margin lands here and not on the lightbox
+          overlay, which it would push down even though it is fixed. */}
+      <div>
+        <LightboxGallery images={pictures} />
+      </div>
     </div>
   )
 }
