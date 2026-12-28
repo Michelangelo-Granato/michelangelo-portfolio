@@ -17,6 +17,7 @@ import {
   formatRate,
   formatTB,
   formatUptime,
+  SERVER_TIME_ZONE,
   type Drive,
 } from 'app/lib/server-metrics'
 
@@ -431,7 +432,11 @@ export default async function Page() {
   const uptimeByKey = new Map(uptime.map((entry) => [entry.key, entry]))
   const uptimeDays = uptime.reduce((max, entry) => Math.max(max, entry.daily.length), 0)
 
-  const growthFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
+  const growthFormatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: SERVER_TIME_ZONE,
+    month: 'short',
+    day: 'numeric',
+  })
   const growthFirst = growth.find((point) => typeof point.libraryBytes === 'number')?.libraryBytes ?? null
   const growthLast = [...growth].reverse().find((point) => typeof point.libraryBytes === 'number')?.libraryBytes ?? null
   const growthAdded = growthFirst !== null && growthLast !== null ? growthLast - growthFirst : null

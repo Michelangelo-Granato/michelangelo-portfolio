@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import { Trace, type TracePoint } from 'app/components/trace'
+import { SERVER_TIME_ZONE } from 'app/lib/server-metrics'
 
 export type RangeKey = '5m' | '1h' | '4h' | '24h' | '7d'
 
@@ -25,12 +26,12 @@ type SeriesPoint = {
 /** Short windows need seconds; a week needs the day. */
 function stampFormatter(range: RangeKey) {
   if (range === '5m') {
-    return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' })
+    return new Intl.DateTimeFormat('en-US', { timeZone: SERVER_TIME_ZONE, hour: 'numeric', minute: '2-digit', second: '2-digit' })
   }
   if (range === '7d') {
-    return new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric' })
+    return new Intl.DateTimeFormat('en-US', { timeZone: SERVER_TIME_ZONE, weekday: 'short', hour: 'numeric' })
   }
-  return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' })
+  return new Intl.DateTimeFormat('en-US', { timeZone: SERVER_TIME_ZONE, hour: 'numeric', minute: '2-digit' })
 }
 
 function toTracePoints(points: SeriesPoint[], range: RangeKey): { load: TracePoint[]; net: TracePoint[] } {
@@ -97,7 +98,7 @@ export function TelemetrySection({
       <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="flex items-baseline gap-3">
           <h2 className="text-sm font-medium text-[var(--ink-soft)]">Telemetry</h2>
-          <span className="text-xs text-[var(--ink-soft)]">{active?.sample}</span>
+          <span className="text-xs text-[var(--ink-soft)]">{active?.sample} · Toronto time</span>
         </div>
 
         <div
