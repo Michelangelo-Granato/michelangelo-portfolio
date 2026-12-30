@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const CONTACT_EMAIL = 'michelangelo.granato.1@gmail.com';
 
@@ -72,6 +72,21 @@ const Contact: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const manualCopyRef = useRef<HTMLTextAreaElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Text typed before React took over never fired onChange. Pick it up from the
+  // form, or the next render would clear the fields and the email would be empty.
+  useEffect(() => {
+    if (!formRef.current) return;
+    const typed = new FormData(formRef.current);
+    const read = (name: string) => String(typed.get(name) ?? '');
+    setFormData({
+      name: read('name'),
+      email: read('email'),
+      subject: read('subject'),
+      message: read('message'),
+    });
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,7 +144,17 @@ const Contact: React.FC = () => {
           </span>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        {/* The action is only used until React takes over (or with JavaScript off).
+            Posting to a mailto: opens the email app with the fields filled in, and
+            keeps them out of the page URL. */}
+        <form
+          ref={formRef}
+          action={`mailto:${CONTACT_EMAIL}`}
+          method="post"
+          encType="text/plain"
+          onSubmit={handleSubmit}
+          className="mt-8 space-y-5"
+        >
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="name" className="label mb-2.5 block">
