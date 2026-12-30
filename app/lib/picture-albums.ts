@@ -13,7 +13,9 @@ export const imagePattern = /\.(jpe?g|png|webp|gif)$/i
 export function listAlbums(dir: string = picturesRoot, parents: string[] = []): string[][] {
   let entries: fs.Dirent[]
   try {
-    entries = fs.readdirSync(dir, { withFileTypes: true })
+    // Albums are only listed at build time, so nothing here needs tracing into
+    // the function bundles; without the hints Turbopack traces the whole project.
+    entries = fs.readdirSync(/*turbopackIgnore: true*/ dir, { withFileTypes: true })
   } catch {
     return []
   }
@@ -22,11 +24,11 @@ export function listAlbums(dir: string = picturesRoot, parents: string[] = []): 
   for (const entry of entries) {
     if (!entry.isDirectory() || entry.name.startsWith('.')) continue
     const segments = [...parents, entry.name]
-    const childDir = path.join(dir, entry.name)
+    const childDir = path.join(/*turbopackIgnore: true*/ dir, entry.name)
     const nested = listAlbums(childDir, segments)
     let hasImages = false
     try {
-      hasImages = fs.readdirSync(childDir).some((f) => imagePattern.test(f))
+      hasImages = fs.readdirSync(/*turbopackIgnore: true*/ childDir).some((f) => imagePattern.test(f))
     } catch {
       // unreadable folder: treat as having no photos
     }
