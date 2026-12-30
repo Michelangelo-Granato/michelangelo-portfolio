@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import { Trace, type TracePoint } from 'app/components/trace'
-import { SERVER_TIME_ZONE } from 'app/lib/server-metrics'
+import { formatTelemetryStamp } from 'app/lib/telemetry-time'
 
 export type RangeKey = '5m' | '1h' | '4h' | '24h' | '7d'
 
@@ -23,25 +23,12 @@ type SeriesPoint = {
   netTx: number | null
 }
 
-/** Short windows need seconds; a week needs the day. */
-function stampFormatter(range: RangeKey) {
-  if (range === '5m') {
-    return new Intl.DateTimeFormat('en-US', { timeZone: SERVER_TIME_ZONE, hour: 'numeric', minute: '2-digit', second: '2-digit' })
-  }
-  if (range === '7d') {
-    return new Intl.DateTimeFormat('en-US', { timeZone: SERVER_TIME_ZONE, weekday: 'short', hour: 'numeric' })
-  }
-  return new Intl.DateTimeFormat('en-US', { timeZone: SERVER_TIME_ZONE, hour: 'numeric', minute: '2-digit' })
-}
-
 function toTracePoints(points: SeriesPoint[], range: RangeKey): { load: TracePoint[]; net: TracePoint[] } {
-  const formatter = stampFormatter(range)
-
   const load: TracePoint[] = []
   const net: TracePoint[] = []
 
   for (const point of points) {
-    const label = formatter.format(new Date(point.t * 1000))
+    const label = formatTelemetryStamp(point.t * 1000, range)
     load.push({ label, values: { cpu: point.cpu, ram: point.ram } })
     net.push({ label, values: { rx: point.netRx, tx: point.netTx } })
   }
