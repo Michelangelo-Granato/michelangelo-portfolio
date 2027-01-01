@@ -53,6 +53,23 @@ function ModuleLabel({ children }: Readonly<{ children: React.ReactNode }>) {
   return <h2 className="mb-4 text-sm font-medium text-[var(--ink-soft)]">{children}</h2>
 }
 
+/** `unknown` is for a state nobody could check just now. It gets a neutral dot,
+ *  since a failed read says nothing about whether the thing itself is up. */
+function StatusDot({ status }: Readonly<{ status: 'up' | 'down' | 'unknown' }>) {
+  const background = { up: 'var(--status-up)', down: 'var(--status-down)', unknown: 'var(--ink-soft)' }[status]
+
+  return (
+    <span
+      aria-hidden
+      className="h-2 w-2 shrink-0 rounded-full"
+      style={{
+        background,
+        boxShadow: status === 'up' ? '0 0 0 3px color-mix(in srgb, var(--status-up) 18%, transparent)' : undefined,
+      }}
+    />
+  )
+}
+
 /** `stale` means the collector returned null and a last-known figure is
  *  standing in, so the value is dimmed and labelled rather than shown as live. */
 function StatTile({
@@ -246,14 +263,7 @@ function UptimeRow({
     <div className="border-b border-[var(--line)] py-3 last:border-b-0">
       <div className="flex items-baseline justify-between gap-3">
         <span className="flex min-w-0 items-center gap-2.5">
-          <span
-            aria-hidden
-            className="h-2 w-2 shrink-0 rounded-full"
-            style={{
-              background: up ? 'var(--status-up)' : 'var(--status-down)',
-              boxShadow: up ? '0 0 0 3px color-mix(in srgb, var(--status-up) 18%, transparent)' : undefined,
-            }}
-          />
+          <StatusDot status={up ? 'up' : 'down'} />
           <span className="truncate text-sm text-[var(--ink)]">{name}</span>
         </span>
         <span className="flex shrink-0 items-baseline gap-3 text-xs [font-variant-numeric:tabular-nums]">
@@ -332,19 +342,14 @@ function MetricRow({
   )
 }
 
-function Lamp({ name, up }: Readonly<{ name: string; up: boolean }>) {
+function Lamp({ name, up, stale = false }: Readonly<{ name: string; up: boolean; stale?: boolean }>) {
+  const state = up ? 'up' : 'down'
+
   return (
     <div className="flex items-center gap-2.5 rounded-lg border border-[var(--line)] px-3 py-2">
-      <span
-        aria-hidden
-        className="h-2 w-2 shrink-0 rounded-full"
-        style={{
-          background: up ? 'var(--status-up)' : 'var(--status-down)',
-          boxShadow: up ? '0 0 0 3px color-mix(in srgb, var(--status-up) 18%, transparent)' : undefined,
-        }}
-      />
+      <StatusDot status={stale ? 'unknown' : state} />
       <span className="min-w-0 flex-1 truncate text-sm text-[var(--ink)]">{name}</span>
-      <span className="text-[11px] text-[var(--ink-soft)]">{up ? 'up' : 'down'}</span>
+      <span className="text-[11px] text-[var(--ink-soft)]">{stale ? `was ${state}` : state}</span>
     </div>
   )
 }
@@ -405,6 +410,7 @@ export default async function Page() {
     hostIo,
     quality,
     blocked,
+    blockedKnown,
     stale,
     uptime,
     growth,
@@ -474,12 +480,10 @@ export default async function Page() {
         <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
-              <span
-                aria-hidden
-                className="h-2 w-2 rounded-full"
-                style={{ background: 'var(--status-up)', boxShadow: '0 0 0 3px color-mix(in srgb, var(--status-up) 18%, transparent)' }}
-              />
-              <span className="font-[family-name:var(--font-geist-mono)] text-sm text-[var(--ink)]">mic-server · online</span>
+              <StatusDot status={view.live ? 'up' : 'unknown'} />
+              <span className="font-[family-name:var(--font-geist-mono)] text-sm text-[var(--ink)]">
+                mic-server · {view.live ? 'online' : 'live data unavailable'}
+              </span>
             </div>
             <h1 className="display-xl mt-4 text-5xl text-[var(--ink-strong)] md:text-6xl">
               The box in my <span className="marker" style={{ '--marker': 'var(--pop-sun)' } as React.CSSProperties}>apartment</span>
@@ -521,7 +525,7 @@ export default async function Page() {
             <div className="mt-2 text-sm text-[var(--ink-soft)]">of movies and television on disk</div>
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
               <span className="text-[var(--ink-soft)]">
-                Up{' '}
+                {stale.system.has('uptimeHours') ? 'Last known uptime' : 'Up'}{' '}
                 <span className="font-semibold text-[var(--ink-strong)] [font-variant-numeric:tabular-nums]">
                   {formatUptime(system.uptimeHours)}
                 </span>
@@ -530,7 +534,7 @@ export default async function Page() {
                 <span className="font-semibold text-[var(--ink-strong)] [font-variant-numeric:tabular-nums]">
                   {view.servicesUp}/{services.length}
                 </span>{' '}
-                services up
+                {view.live ? 'services up' : 'services up when last checked'}
               </span>
               <span className="text-[var(--ink-soft)]">
                 {view.live && stamp ? `Updated ${stamp}` : 'Last known snapshot'}
@@ -685,7 +689,7 @@ export default async function Page() {
             beside the funnel rather than inside it. */}
         <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--line)] pt-3.5 text-[11px] text-[var(--ink-soft)]">
           <span>
-            Moving through the queue right now:{' '}
+            {stale.downloads.has('queueCount') ? 'Last known queue:' : 'Moving through the queue right now:'}{' '}
             <span className="font-semibold text-[var(--ink-strong)] [font-variant-numeric:tabular-nums]">
               {formatCount(downloads.queueCount)}
             </span>{' '}
@@ -715,21 +719,30 @@ export default async function Page() {
             <h2 className="text-sm font-medium text-[var(--ink-soft)]">Playing now</h2>
             <span className="text-xs text-[var(--ink-soft)]">via Jellyfin</span>
           </div>
-          <div className="text-5xl font-semibold leading-none tracking-tight text-[var(--ink-strong)]">
+          <div
+            className="text-5xl font-semibold leading-none tracking-tight"
+            style={{ color: stale.media.has('activeStreams') ? 'var(--ink-soft)' : 'var(--ink-strong)' }}
+          >
             {formatCount(media.activeStreams)}
           </div>
           <p className="mt-2 text-sm text-[var(--ink-soft)]">
             {media.activeStreams === 1 ? 'active stream' : 'active streams'}
+            {stale.media.has('activeStreams') && <span className="ml-1.5 text-[11px] italic">last known</span>}
           </p>
           <div className="mt-5">
-            <MetricRow label="Direct play" value={formatCount(media.directPlays)} />
-            <MetricRow label="Transcoding" value={formatCount(media.transcodes)} />
+            <MetricRow
+              label="Direct play"
+              value={formatCount(media.directPlays)}
+              stale={stale.media.has('directPlays')}
+            />
+            <MetricRow label="Transcoding" value={formatCount(media.transcodes)} stale={stale.media.has('transcodes')} />
             {watchTimeHoursAllTime !== null && (
               <MetricRow label="Streamed, all time" value={formatHours(watchTimeHoursAllTime)} />
             )}
             <MetricRow
               label="Playable in Jellyfin"
               value={`${formatCount(media.movies)} films · ${formatCount(media.series)} shows`}
+              stale={stale.media.has('movies') || stale.media.has('series')}
             />
           </div>
           <p className="mt-4 text-[11px] leading-5 text-[var(--ink-soft)]">
@@ -781,15 +794,12 @@ export default async function Page() {
           </div>
           {blocked.length === 0 ? (
             <div className="flex items-center gap-2.5 rounded-lg border border-[var(--line)] px-3 py-2.5">
-              <span
-                aria-hidden
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{
-                  background: 'var(--status-up)',
-                  boxShadow: '0 0 0 3px color-mix(in srgb, var(--status-up) 18%, transparent)',
-                }}
-              />
-              <span className="text-sm text-[var(--ink)]">Everything that finished made it into the library.</span>
+              <StatusDot status={blockedKnown ? 'up' : 'unknown'} />
+              <span className="text-sm text-[var(--ink)]">
+                {blockedKnown
+                  ? 'Everything that finished made it into the library.'
+                  : 'No live data on stuck downloads right now.'}
+              </span>
             </div>
           ) : (
             <>
@@ -917,7 +927,9 @@ export default async function Page() {
                   {formatCount(infra.healthIssues)} health {infra.healthIssues === 1 ? 'warning' : 'warnings'}
                 </span>
               )}
-              {view.servicesUp} of {services.length} responding
+              {view.live
+                ? `${view.servicesUp} of ${services.length} responding`
+                : `Last known: ${view.servicesUp} of ${services.length} up`}
             </span>
           </div>
           {uptime.length > 0 ? (
@@ -940,7 +952,7 @@ export default async function Page() {
           ) : (
             <div className="grid gap-2 sm:grid-cols-2">
               {services.map((service) => (
-                <Lamp key={service.key} name={service.name} up={service.up} />
+                <Lamp key={service.key} name={service.name} up={service.up} stale={!view.live} />
               ))}
             </div>
           )}

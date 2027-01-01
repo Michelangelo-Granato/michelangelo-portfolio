@@ -73,6 +73,9 @@ export interface MetricsView {
   hostIo: typeof fallbackHostIo
   quality: QualityBucket[]
   blocked: BlockedImport[]
+  /** False when nothing was reported, so an empty `blocked` list is not read
+   *  as "nothing is stuck". */
+  blockedKnown: boolean
   drives: Drive[]
   /** Empty until the collector publishes blackbox availability. */
   uptime: ServiceUptime[]
@@ -207,6 +210,7 @@ export function buildMetricsView(snapshot: DashboardSnapshot | null): MetricsVie
     // No fallback: an empty list is a real answer, and inventing blocked
     // imports would be worse than showing none.
     blocked: snapshot?.blocked ?? [],
+    blockedKnown: snapshot?.blocked !== undefined,
     drives: buildDrives(snapshot),
     // No fallbacks: an absent series is drawn as absent, never as invented history.
     uptime: snapshot?.uptime ?? [],
