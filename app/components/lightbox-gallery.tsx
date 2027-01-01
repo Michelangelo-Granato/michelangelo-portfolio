@@ -18,6 +18,12 @@ function lightboxEntry(): number | null {
   return typeof marker === 'number' ? marker : null
 }
 
+// Side buttons would sit on top of the photo on upright phones and tablets, so
+// there they move to the bottom corners and the photo is kept short enough to
+// clear them. Placed with offsets because .btn-pop animates its own transform.
+const STEP_BUTTON =
+  'btn-pop absolute top-1/2 z-10 -mt-6 !px-4 text-xl max-lg:portrait:top-auto max-lg:portrait:bottom-[calc(1rem+env(safe-area-inset-bottom))] max-lg:portrait:mt-0'
+
 function isZoomed() {
   return typeof window !== 'undefined' && !!window.visualViewport && window.visualViewport.scale > 1
 }
@@ -227,7 +233,7 @@ export default function LightboxGallery({ images }: { images: ImageItem[] }) {
           {multiple && (
             <button
               type="button"
-              className="btn-pop absolute left-4 top-1/2 z-10 -mt-6 !px-4 text-xl" style={{ '--pop': 'var(--pop-sun)' } as React.CSSProperties}
+              className={`${STEP_BUTTON} left-4`} style={{ '--pop': 'var(--pop-sun)' } as React.CSSProperties}
               onClick={(e) => {
                 e.stopPropagation()
                 prev()
@@ -243,14 +249,14 @@ export default function LightboxGallery({ images }: { images: ImageItem[] }) {
               src={images[index].src}
               alt={images[index].title}
               {...LIGHTBOX_IMAGE}
-              className="max-h-[85vh] max-w-[88vw] rounded-[14px] border-2 border-[#fff4e4] object-contain shadow-[8px_8px_0_#fff4e4]"
+              className="max-h-[85vh] max-w-[88vw] max-lg:portrait:max-h-[calc(100dvh-11rem-2*env(safe-area-inset-bottom))] rounded-[14px] border-2 border-[#fff4e4] object-contain shadow-[8px_8px_0_#fff4e4]"
             />
           </div>
 
           {multiple && (
             <button
               type="button"
-              className="btn-pop absolute right-4 top-1/2 z-10 -mt-6 !px-4 text-xl" style={{ '--pop': 'var(--pop-sun)' } as React.CSSProperties}
+              className={`${STEP_BUTTON} right-4`} style={{ '--pop': 'var(--pop-sun)' } as React.CSSProperties}
               onClick={(e) => {
                 e.stopPropagation()
                 next()
