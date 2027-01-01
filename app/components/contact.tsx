@@ -68,7 +68,7 @@ const Contact: React.FC = () => {
     message: ''
   });
 
-  const [handoff, setHandoff] = useState<{ subject: string; body: string } | null>(null);
+  const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const manualCopyRef = useRef<HTMLTextAreaElement>(null);
@@ -88,30 +88,30 @@ const Contact: React.FC = () => {
     });
   }, []);
 
+  // Built from the live fields, so edits made after submitting are copied too.
+  const subjectLine = formData.subject.trim() || `Portfolio inquiry from ${formData.name}`;
+  const bodyText = [
+    `Name: ${formData.name}`,
+    `Email: ${formData.email}`,
+    `Subject: ${subjectLine}`,
+    '',
+    formData.message,
+  ].join('\n');
+  const fullMessage = `To: ${CONTACT_EMAIL}\nSubject: ${subjectLine}\n\n${bodyText}`;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const subjectLine = formData.subject.trim() || `Portfolio inquiry from ${formData.name}`;
-    const bodyText = [
-      `Name: ${formData.name}`,
-      `Email: ${formData.email}`,
-      `Subject: ${subjectLine}`,
-      '',
-      formData.message,
-    ].join('\n');
 
     globalThis.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subjectLine)}&body=${encodeURIComponent(bodyText)}`;
 
     // A mailto: does nothing at all when no mail client is registered, which is
     // common on webmail. Always surface the message so it is never just lost.
-    setHandoff({ subject: subjectLine, body: bodyText });
+    setSubmitted(true);
     setCopied(false);
     setCopyFailed(false);
   };
 
-  const fullMessage = handoff ? `To: ${CONTACT_EMAIL}\nSubject: ${handoff.subject}\n\n${handoff.body}` : '';
-
   const copyMessage = async () => {
-    if (!handoff) return;
     try {
       await navigator.clipboard.writeText(fullMessage);
       setCopied(true);
@@ -132,6 +132,8 @@ const Contact: React.FC = () => {
       ...formData,
       [e.target.name]: e.target.value
     });
+    // "Copied ✓" would otherwise describe an older version of the message.
+    setCopied(false);
   };
 
   return (
@@ -229,7 +231,7 @@ const Contact: React.FC = () => {
             </button>
           </div>
 
-          {handoff && (
+          {submitted && (
             <div
               role="status"
               className="rounded-[18px] border-2 border-[var(--outline)] p-4"
