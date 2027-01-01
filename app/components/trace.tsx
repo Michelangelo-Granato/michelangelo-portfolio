@@ -1,6 +1,8 @@
 'use client'
 
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+
+import { LABEL_FONT_PX, LABEL_GAP_PX, leftPadding, startLabelX } from 'app/lib/trace-layout'
 
 export type TraceSeries = {
   key: string
@@ -13,8 +15,9 @@ export type TracePoint = {
   values: Record<string, number | null>
 }
 
-const W = 720
-const PAD = { left: 34, right: 18, top: 14, bottom: 24 }
+/** Drawing width until the chart has been measured in the browser. */
+const DEFAULT_WIDTH = 720
+const PAD = { right: 18, top: 14, bottom: 24 }
 
 function niceCeiling(value: number) {
   if (value <= 0) return 1
@@ -70,11 +73,19 @@ export function Trace({
   idleLabel?: string
 }>) {
   const [active, setActive] = useState<number | null>(null)
-  const frameRef = useRef<SVGSVGElement | null>(null)
+  const [frame, setFrame] = useState<SVGSVGElement | null>(null)
+  const [width, setWidth] = useState(DEFAULT_WIDTH)
   const format = FORMATTERS[formatName]
 
-  const plotH = height - PAD.top - PAD.bottom
-  const plotW = W - PAD.left - PAD.right
+  // Draw at the chart's real size, so text and lines aren't scaled with it.
+  useEffect(() => {
+    if (!frame) return
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setWidth(entry.contentRect.width)
+    })
+    observer.observe(frame)
+    return () => observer.disconnect()
+  }, [frame])
 
   const observed = useMemo(() => {
     let peak = 0
@@ -88,10 +99,16 @@ export function Trace({
   }, [points, series])
 
   const axisTop = max ?? niceCeiling(observed)
+  const ticks = max === 100 ? [0, 25, 50, 75, 100] : [0, axisTop / 2, axisTop]
+
+  const plotLeft = leftPadding(ticks.map(format))
+  const plotRight = width - PAD.right
+  const plotW = plotRight - plotLeft
+  const plotH = height - PAD.top - PAD.bottom
 
   const xAt = useCallback(
-    (index: number) => PAD.left + (plotW * index) / Math.max(points.length - 1, 1),
-    [plotW, points.length],
+    (index: number) => plotLeft + (plotW * index) / Math.max(points.length - 1, 1),
+    [plotLeft, plotW, points.length],
   )
   const yAt = useCallback(
     (value: number) => PAD.top + plotH - (Math.min(Math.max(value, 0), axisTop) / axisTop) * plotH,
@@ -115,15 +132,14 @@ export function Trace({
 
   const locate = useCallback(
     (clientX: number) => {
-      const frame = frameRef.current
       if (!frame || points.length === 0) return
       const box = frame.getBoundingClientRect()
-      const ratio = (clientX - box.left) / box.width
-      const t = (ratio - PAD.left / W) / (plotW / W)
+      const x = ((clientX - box.left) / box.width) * width
+      const t = (x - plotLeft) / plotW
       const index = Math.round(t * (points.length - 1))
       setActive(Math.min(Math.max(index, 0), points.length - 1))
     },
-    [plotW, points.length],
+    [frame, width, plotLeft, plotW, points.length],
   )
 
   const onKeyDown = useCallback(
@@ -164,7 +180,6 @@ export function Trace({
     )
   }
 
-  const ticks = max === 100 ? [0, 25, 50, 75, 100] : [0, axisTop / 2, axisTop]
   const point = active === null ? null : points[active]
 
   function buildPath(key: string) {
@@ -193,9 +208,11 @@ export function Trace({
     <div>
       <div className="relative">
         <svg
-          ref={frameRef}
-          viewBox={`0 0 ${W} ${height}`}
-          className="block h-auto w-full touch-pan-y touch-pinch-zoom outline-none focus-visible:ring-2 focus-visible:ring-[var(--series-cpu)]"
+          ref={setFrame}
+          viewBox={`0 0 ${width} ${height}`}
+          style={{ height }}
+          fontSize={LABEL_FONT_PX}
+          className="block w-full touch-pan-y touch-pinch-zoom outline-none focus-visible:ring-2 focus-visible:ring-[var(--series-cpu)]"
           role="img"
           tabIndex={0}
           aria-label={`Trend over the last ${points.length} snapshots. ${summary}.`}
@@ -207,18 +224,18 @@ export function Trace({
           {ticks.map((tick) => (
             <g key={tick}>
               <line
-                x1={PAD.left}
-                x2={W - PAD.right}
+                x1={plotLeft}
+                x2={plotRight}
                 y1={yAt(tick)}
                 y2={yAt(tick)}
                 stroke="var(--chart-grid)"
                 strokeWidth="1"
               />
               <text
-                x={PAD.left - 8}
-                y={yAt(tick) + 3}
+                x={plotLeft - LABEL_GAP_PX}
+                y={yAt(tick) + 4}
                 textAnchor="end"
-                className="fill-[var(--ink-soft)] text-[9px] [font-variant-numeric:tabular-nums]"
+                className="fill-[var(--ink-soft)] [font-variant-numeric:tabular-nums]"
               >
                 {format(tick)}
               </text>
@@ -266,10 +283,14 @@ export function Trace({
             )
           })}
 
-          <text x={PAD.left} y={height - 6} className="fill-[var(--ink-soft)] text-[9px]">
+          <text
+            x={startLabelX(points[0].label, points[points.length - 1].label, plotLeft, plotRight)}
+            y={height - 6}
+            className="fill-[var(--ink-soft)]"
+          >
             {points[0].label}
           </text>
-          <text x={W - PAD.right} y={height - 6} textAnchor="end" className="fill-[var(--ink-soft)] text-[9px]">
+          <text x={plotRight} y={height - 6} textAnchor="end" className="fill-[var(--ink-soft)]">
             {points[points.length - 1].label}
           </text>
         </svg>
@@ -277,7 +298,7 @@ export function Trace({
         {point && (
           <div
             className="pointer-events-none absolute top-2 z-10 -translate-x-1/2 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] px-2.5 py-1.5 text-xs shadow-sm"
-            style={{ left: `${(xAt(active!) / W) * 100}%` }}
+            style={{ left: `${(xAt(active!) / width) * 100}%` }}
           >
             <div className="mb-1 text-[10px] text-[var(--ink-soft)]">{point.label}</div>
             {series.map((definition) => {
